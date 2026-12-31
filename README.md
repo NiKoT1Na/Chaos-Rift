@@ -1,9 +1,26 @@
-# CHAOS RIFT — Integrated Build 03
+# CHAOS RIFT — Integrated Local Build
 
-Prototipo 3D Three.js de endless runner. Contiene modelos GLB y texturas integrados localmente en la app Android.
+Este paquete integra localmente los modelos GLB de DevKit 01 y DevKit 02 en un prototipo jugable Three.js.
 
-GitHub Actions compila una APK debug al hacer push a main o ejecutar manualmente el workflow. Artefacto: Chaos-Rift-debug-apk.
+## Ejecutar
+1. Descomprime el ZIP.
+2. Abre una terminal dentro de la carpeta.
+3. Ejecuta `python -m http.server 8000`.
+4. Abre `http://localhost:8000` en el navegador.
 
-Estado: build temprana jugable. El personaje GLB es un blockout geométrico estático, sin rig ni clips de animación. Three.js usa WebGL + GLTFLoader y CDN jsDelivr; requiere internet al ejecutar. No es ray tracing físico.
+En Android, el servidor debe estar accesible desde el navegador del teléfono (por ejemplo, desde un PC en la misma red o un servidor local Android). No abras `index.html` directamente como `file://`: los módulos y GLB requieren HTTP.
 
-Controles PC: flechas/A-D, espacio para saltar, S para deslizar. Android: botones táctiles y swipes.
+## Controles
+- PC: A/D o flechas para cambiar carril, espacio/arriba para saltar, S/abajo para deslizar.
+- Android: botones táctiles o gestos de swipe.
+
+## Integración incluida
+- Personaje GLB como protagonista.
+- Avenida gótica, torres, arcos y portal como escenario.
+- Anillos, cristales, obstáculos y dos power-ups.
+- Cámara tercera persona, niebla, iluminación de color, HUD, controles y loop de juego.
+
+## Estado / límites honestos
+Esta es una integración jugable temprana, no una build final. El personaje actual sigue siendo el blockout geométrico del DevKit 01: no tiene rig ni clips de animación. Los modelos se cargan como GLB. La iluminación y el bloom se mantienen ligeros para compatibilidad móvil; no es ray tracing físico. Three.js se importa desde jsDelivr, así que se requiere conexión a internet al cargar la página.
+
+No se ha subido nada a GitHub y no se ha generado APK en esta fase.

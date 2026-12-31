@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 670 345">
+<defs>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".54" stop-color="#fff"/><stop offset=".55" stop-color="#def8ff"/><stop offset="1" stop-color="#7ddaff"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffff9c"/><stop offset=".27" stop-color="#fff040"/><stop offset=".62" stop-color="#ffdb00"/><stop offset=".63" stop-color="#ffbe04"/><stop offset="1" stop-color="#ff8000"/></linearGradient>
+ <linearGradient id="line"><stop stop-color="#ff1951"/><stop offset="1" stop-color="#ff611d"/></linearGradient>
+ <g id="p" fill-rule="evenodd">
+ <path d="M0 0H73L88 14V55L70 72H34V99H0ZM34 24V48H52L56 44V24Z M95 0H171L183 12V51L166 66L185 99H147L131 69H128V99H95ZM128 24V46H147L151 42V24Z M192 0H226V99H192Z M251 0H321V25H267V35H310L323 48V83L306 99H233V73H289V61H248L233 48V17Z M331 0H369L393 47L415 0H453V99H421V50L402 85H382L363 50V99H331Z M485 0H534L562 99H527L524 83H493L489 99H456ZM508 23L498 60H518Z"/>
+ </g>
+ <g id="r" fill-rule="evenodd">
+ <path d="M0 0H95L114 18V65L95 82L118 125H69L51 87H43V125H0ZM43 30V57H67L72 52V30Z M124 0H167V92H195V0H238V106L216 125H144L124 105Z M270 0H360V32H291V45H345L363 62V105L341 125H246V92H318V78H266L246 61V21Z M373 0H416V45H449V0H492V125H449V79H416V125H373Z"/>
+ </g>
+ <path id="spark" d="M0 -29L4 -5L27 0L4 4L0 29L-5 4L-28 0L-5 -5Z"/>
+</defs>
+<g transform="translate(35 54) rotate(-5 292 130)">
+ <path fill="#08134f" d="M32 33L592 9L539 182L467 251L51 273L105 211L-28 206L120 156L47 132L149 111Z"/>
+ <path fill="url(#line)" d="M-34 231L507 145L635 103L508 235L42 289L105 255L-17 262L107 229Z"/>
+ <path fill="#ffdc00" d="M55 269L516 197L439 236Z"/>
+ <path fill="#fff" d="M22 286L443 227L321 254Z"/>
+ <path fill="#1ef1ff" d="M-27 149L439 103L356 151Z M16 118L302 96L239 121Z"/>
+ <g transform="translate(65 0) skewX(-15)" stroke-linejoin="round">
+  <use xlink:href="#p" transform="translate(0 8)" fill="#0856be" stroke="#071141" stroke-width="22"/>
+  <use xlink:href="#p" fill="#0e7ce9" stroke="#071141" stroke-width="17"/>
+  <use xlink:href="#p" transform="translate(0 5)" fill="#119cf7" stroke="#119cf7" stroke-width="3"/>
+  <use xlink:href="#p" fill="url(#ice)" stroke="#fff" stroke-width="2"/>
+ </g>
+ <g transform="translate(100 107) skewX(-15)" stroke-linejoin="round">
+  <use xlink:href="#r" transform="translate(0 10)" fill="#e94309" stroke="#071141" stroke-width="22"/>
+  <use xlink:href="#r" fill="#f45207" stroke="#071141" stroke-width="18"/>
+  <use xlink:href="#r" transform="translate(0 6)" fill="#ff5710" stroke="#ef4b0a" stroke-width="4"/>
+  <use xlink:href="#r" fill="url(#sun)" stroke="#fff885" stroke-width="2.6"/>
+ </g>
+ <path fill="#fff" d="M-12 16L147 8L93 15L85 20Z M60 174L-33 178L102 186Z M434 244L573 240L600 225Z"/>
+ <path fill="#ffe200" d="M-18 198L104 191L57 199Z M523 257L604 234L574 252Z"/>
+ <use xlink:href="#spark" fill="#fff" transform="translate(204 3) scale(1.2)"/>
+ <use xlink:href="#spark" fill="#fff" transform="translate(544 107) scale(1.5)"/>
+ <use xlink:href="#spark" fill="#fff" transform="translate(57 229) scale(.83)"/>
+</g>
+</svg>

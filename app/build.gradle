@@ -1,14 +1,13 @@
 plugins { id 'com.android.application' }
-
 android {
-    namespace 'com.chaosrift.runner'
+    namespace 'com.prismarush.sky'
     compileSdk 35
-
     defaultConfig {
-        applicationId 'com.chaosrift.runner'
-        minSdk 23
+        applicationId 'com.prismarush.sky'
+        minSdk 26
         targetSdk 35
         versionCode 1
         versionName '1.0'
     }
+    androidResources { noCompress += ['mp3', 'webp', 'woff'] }
 }

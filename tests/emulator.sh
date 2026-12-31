@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
-# Smoke test the local debug package on a clean, ephemeral Android 15 AVD.
+# Smoke test the local debug package on a clean, ephemeral Android 13 AVD.
 set -eu
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 export ANDROID_USER_HOME="$HOME/.android"
 export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p "$ANDROID_AVD_HOME"
-image='system-images;android-35;google_apis;x86_64'
+image='system-images;android-33;google_apis;x86_64'
 sdkmanager --install "emulator" "$image" >/dev/null
 echo no | avdmanager create avd --name prisma-ci --device pixel_5 --package "$image" --path "$ANDROID_AVD_HOME/prisma-ci.avd" --force
 test -f "$ANDROID_AVD_HOME/prisma-ci.avd/config.ini"
-printf 'avd.ini.encoding=UTF-8\npath=%s/prisma-ci.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/prisma-ci.ini"
+printf 'avd.ini.encoding=UTF-8\npath=%s/prisma-ci.avd\ntarget=android-33\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/prisma-ci.ini"
 emulator -list-avds
 # Use a moderate-resolution phone for CI without a host GPU.
 echo 'hw.lcd.width=720
 hw.lcd.height=1480
 hw.lcd.density=320
 hw.ramSize=3072
-hw.gpu.enabled=yes' >> "$ANDROID_AVD_HOME/prisma-ci.avd/config.ini"
+hw.gpu.enabled=no' >> "$ANDROID_AVD_HOME/prisma-ci.avd/config.ini"
 if [ ! -w /dev/kvm ] && [ -c /dev/kvm ]; then
   sudo setfacl -m "u:$(id -u):rw" /dev/kvm
 fi
 mkdir -p android-test
-emulator -avd prisma-ci -no-window -gpu swiftshader_indirect -feature -Vulkan -memory 3072 -cores 2 -no-snapshot -no-boot-anim -noaudio -no-metrics -camera-back none -camera-front none > /tmp/prisma-emulator.log 2>&1 &
+emulator -avd prisma-ci -no-window -gpu off -feature -Vulkan -memory 3072 -cores 2 -no-snapshot -no-boot-anim -noaudio -no-metrics -camera-back none -camera-front none > /tmp/prisma-emulator.log 2>&1 &
 emulator_pid=$!
 cleanup() {
   tail -n 18 /tmp/prisma-emulator.log

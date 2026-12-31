@@ -32,7 +32,7 @@ jobs:
           if-no-files-found: error
       - name: Game logic tests
         run: node tests/race.cjs
-      - name: Install and play on an Android 15 emulator
+      - name: Install and play on an Android 13 emulator
         timeout-minutes: 12
         run: bash tests/emulator.sh
       - name: Save Android test captures

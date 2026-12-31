@@ -41,6 +41,6 @@ La salida es `app/build/outputs/apk/debug/app-debug.apk`. Las firmas de depuraci
 
 ## Pruebas y recursos
 
-Ejecutar `node tests/race.cjs` para validar maniobras, colisiones, progresión, trazados y archivos. La automatización comprueba la firma de la compilación, instala la aplicación en un emulador de Android 15 y captura el menú y la carrera.
+Ejecutar `node tests/race.cjs` para validar maniobras, colisiones, progresión, trazados y archivos. La automatización comprueba la firma de la compilación, instala la aplicación en un emulador de Android 13 y captura el menú y la carrera.
 
 Arte, protagonista, animaciones y música instrumental originales para este proyecto. Las tipografías Barlow Condensed y Montserrat se distribuyen con sus licencias SIL Open Font License en la carpeta de recursos.

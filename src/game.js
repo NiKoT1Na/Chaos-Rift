@@ -47,10 +47,25 @@ const matGlow=new THREE.MeshStandardMaterial({color:0x9b2aff,emissive:0x6b0cff,e
 
 function createAnimeHero(){
  const g=new THREE.Group();
- const skin=new THREE.MeshStandardMaterial({color:0xffd0c8,roughness:.72});
- const hair=new THREE.MeshStandardMaterial({color:0xb9a0e9,roughness:.3,metalness:.08,emissive:0x251039,emissiveIntensity:.25});
- const hairDark=new THREE.MeshStandardMaterial({color:0x39204f,roughness:.35});
- const uniform=new THREE.MeshStandardMaterial({color:0x211a38,roughness:.42,metalness:.18});
+ function makePattern(kind){
+  const c=document.createElement('canvas');c.width=512;c.height=512;const q=c.getContext('2d');
+  if(kind==='fabric'){
+   q.fillStyle='#211a38';q.fillRect(0,0,512,512);
+   for(let y=0;y<512;y+=4)for(let x=0;x<512;x+=4){const v=((x*17+y*31)%13);q.fillStyle=v>6?'rgba(220,190,255,.10)':'rgba(0,0,0,.13)';q.fillRect(x,y,2,2)}
+   q.strokeStyle='rgba(237,95,205,.23)';q.lineWidth=2;for(let x=-512;x<1024;x+=32){q.beginPath();q.moveTo(x,0);q.lineTo(x+512,512);q.stroke()}
+  }else if(kind==='hair'){
+   const grad=q.createLinearGradient(0,0,512,0);grad.addColorStop(0,'#493267');grad.addColorStop(.3,'#c8b0f4');grad.addColorStop(.55,'#8870c3');grad.addColorStop(.8,'#e0c9ff');grad.addColorStop(1,'#4a2c68');q.fillStyle=grad;q.fillRect(0,0,512,512);
+   for(let x=0;x<512;x+=5){q.strokeStyle=x%3?'rgba(255,238,255,.18)':'rgba(40,15,65,.2)';q.lineWidth=1;q.beginPath();q.moveTo(x,0);q.bezierCurveTo(x+18,160,x-16,340,x+4,512);q.stroke()}
+  }else{
+   q.fillStyle='#ffd0c8';q.fillRect(0,0,512,512);for(let i=0;i<18000;i++){const v=Math.random();q.fillStyle=v>.5?'rgba(255,255,255,.035)':'rgba(120,55,65,.025)';q.fillRect(Math.random()*512,Math.random()*512,2,2)}
+  }
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;
+ }
+ const skinMap=makePattern('skin'),hairMap=makePattern('hair'),fabricMap=makePattern('fabric');
+ const skin=new THREE.MeshStandardMaterial({map:skinMap,color:0xffd8d0,roughness:.76});
+ const hair=new THREE.MeshStandardMaterial({map:hairMap,color:0xffffff,roughness:.32,metalness:.06,emissive:0x251039,emissiveIntensity:.18});
+ const hairDark=new THREE.MeshStandardMaterial({color:0x39204f,roughness:.38});
+ const uniform=new THREE.MeshStandardMaterial({map:fabricMap,color:0xffffff,roughness:.48,metalness:.12});
  const trim=new THREE.MeshStandardMaterial({color:0xe94dba,metalness:.55,roughness:.24,emissive:0x8c1a80,emissiveIntensity:.8});
  const white=new THREE.MeshStandardMaterial({color:0xfff2f7,roughness:.4});
  const iris=new THREE.MeshStandardMaterial({color:0x9d48e8,roughness:.25,emissive:0x45118a,emissiveIntensity:.35});

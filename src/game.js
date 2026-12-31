@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 const canvas=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -9,9 +12,11 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.18;
+renderer.toneMappingExposure=1.3;
 
 const scene=new THREE.Scene();
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.85,.7,.2);composer.addPass(bloom);
 scene.background=new THREE.Color(0x090613);
 scene.fog=new THREE.FogExp2(0x10091c,.018);
 const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,180);
@@ -27,12 +32,13 @@ const loaded={};
 async function loadModel(name){if(loaded[name])return loaded[name];const g=await loader.loadAsync(asset(name));loaded[name]=g.scene;return g.scene;}
 function cloneModel(name){return loaded[name].clone(true)}
 const lanes=[-2.2,0,2.2];
-const floorMat=new THREE.MeshStandardMaterial({color:0x171020,metalness:.55,roughness:.62});
+const floorCanvas=document.createElement('canvas');floorCanvas.width=512;floorCanvas.height=512;const fx=floorCanvas.getContext('2d');fx.fillStyle='#17131f';fx.fillRect(0,0,512,512);let fs=721;const fr=()=>{fs=(fs*1664525+1013904223)>>>0;return fs/4294967296};for(let i=0;i<26000;i++){const a=.025+fr()*.12;fx.fillStyle=fr()>.5?'rgba(190,170,220,'+a+')':'rgba(0,0,0,'+(a*2)+')';fx.fillRect(fr()*512,fr()*512,1+fr()*3,1+fr()*2)}for(let i=0;i<75;i++){let px=fr()*512,py=fr()*512;fx.strokeStyle=i%3?'rgba(115,55,145,.22)':'rgba(255,35,105,.3)';fx.lineWidth=1+fr()*2;fx.beginPath();fx.moveTo(px,py);for(let j=0;j<5;j++){px+=(fr()-.5)*55;py+=fr()*30;fx.lineTo(px,py)}fx.stroke()}const wetTexture=new THREE.CanvasTexture(floorCanvas);wetTexture.wrapS=wetTexture.wrapT=THREE.RepeatWrapping;wetTexture.repeat.set(2,12);wetTexture.colorSpace=THREE.SRGBColorSpace;wetTexture.anisotropy=8;const floorMat=new THREE.MeshPhysicalMaterial({map:wetTexture,color:0xb5a9c9,metalness:.68,roughness:.23,clearcoat:1,clearcoatRoughness:.12});
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(16,190),floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.1,-65);floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(16,32,0x9e2bd4,0x392044);grid.position.set(0,-.075,-65);grid.scale.z=12;scene.add(grid);
 const laneLines=[];
 for(const x of [-1.1,1.1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.025,.02,190),new THREE.MeshBasicMaterial({color:0x8e2bba}));m.position.set(x,-.04,-65);scene.add(m);laneLines.push(m)}
 const world=[];
+function addAtmosphere(){const moon=new THREE.Mesh(new THREE.SphereGeometry(8,40,28),new THREE.MeshBasicMaterial({color:0x8d163e}));moon.position.set(0,13,-105);scene.add(moon);const halo=new THREE.Mesh(new THREE.SphereGeometry(9,40,28),new THREE.MeshBasicMaterial({color:0xe52b74,transparent:true,opacity:.13,side:THREE.BackSide}));halo.position.copy(moon.position);scene.add(halo);const ml=new THREE.PointLight(0xff315e,75,100);ml.position.set(0,12,-90);scene.add(ml);const dark=new THREE.MeshStandardMaterial({color:0x17101f,metalness:.72,roughness:.3,emissive:0x260b35,emissiveIntensity:.5});const neon=new THREE.MeshStandardMaterial({color:0x32133f,metalness:.8,roughness:.2,emissive:0xa51cbd,emissiveIntensity:1.5});for(const side of [-1,1])for(let i=0;i<9;i++){const z=-18-i*17,h=8+(i%3)*3,w=1.8+(i%2);const t=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),dark);t.position.set(side*(8.5+(i%2)*2),h/2-.1,z);scene.add(t);const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.82,4,4),dark);roof.position.set(t.position.x,h+1.8,z);roof.rotation.y=Math.PI/4;scene.add(roof);const stripe=new THREE.Mesh(new THREE.BoxGeometry(.08,h*.72,.1),neon);stripe.position.set(t.position.x-side*(w/2+.05),h*.55,z);scene.add(stripe)}}
 function addWorld(o){scene.add(o);world.push(o);return o}
 let hero=null, heroBaseY=0, lane=1, jumping=false, sliding=false, jumpV=0, slideT=0, alive=false, distance=0, shards=0, speed=17, spawnT=0, shieldT=0, spearT=0;
 const hudDist=document.querySelector('#distance'),hudScore=document.querySelector('#score'),status=document.querySelector('#status'),power=document.querySelector('#power');
@@ -58,8 +64,8 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  if(!o.userData.passed&&hitTest(o)){o.userData.passed=true;if(o.userData.kind==='shard'){shards++;hudScore.textContent=shards;scene.remove(o);world.splice(i,1)}else if(o.userData.kind==='power'){if(o.userData.power==='powerup_energy_shield')shieldT=6;else spearT=6;power.textContent=shieldT>0?'ENERGY SHIELD ACTIVE':'CHAOS SPEAR ACTIVE';scene.remove(o);world.splice(i,1)}else if(o.userData.kind==='obstacle'){if(shieldT>0){shieldT=0;power.textContent='SHIELD CONSUMED'}else if(spearT>0){spearT=0;power.textContent='RIFT SPEAR: IMPACT NEGATED'}else endGame()}}}
  if(shieldT>0)shieldT-=dt;if(spearT>0)spearT-=dt;if(shieldT<=0&&spearT<=0)power.textContent='';
  }
- renderer.render(scene,camera)}
-async function init(){status.textContent='CARGANDO MODELOS 3D…';try{
+ composer.render()}
+async function init(){status.textContent='CARGANDO MODELOS 3D…';addAtmosphere();try{
  const names=['protagonist_schoolgirl_v01','dimension_01_gothic_avenue','dimension_portal_gate','collectible_chaos_ring','obstacle_jump_crystal','obstacle_slide_barrier','obstacle_lane_spikes','powerup_energy_shield','powerup_chaos_spear','gothic_rift_arch','gothic_tower_module','rift_crystal','basalt_energy_obstacle'];
  await Promise.all(names.map(loadModel));
  const avenue=cloneModel('dimension_01_gothic_avenue');avenue.position.set(0,0,-48);avenue.scale.setScalar(1);addWorld(avenue);
@@ -74,5 +80,5 @@ document.querySelector('#start').addEventListener('click',start);
 document.querySelectorAll('[data-action]').forEach(b=>{const a=b.dataset.action;b.addEventListener('pointerdown',e=>{e.preventDefault();action(a)})});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')action('left');if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')action('right');if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')action('jump');if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')action('slide')});
 let sx=0,sy=0;canvas.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});canvas.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;if(Math.abs(dx)>Math.abs(dy))action(dx>0?'right':'left');else action(dy<0?'jump':'slide')},{passive:true});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 init();animate();

@@ -98,7 +98,7 @@ function hud(){
  if($('life').dataset.n!==String(s.hearts)){
   $('life').dataset.n=s.hearts;$('life').innerHTML=img('heartIcon').repeat(3);
   [...$('life').children].forEach((e,i)=>e.classList.toggle('off',i>=s.hearts));
-  $('life').setAttribute('aria-label',s.hearts+' vidas');
+  $('life').setAttribute('aria-label',s.hearts+(s.hearts===1?' vida':' vidas'));
  }
  const metres=Math.floor(s.d);
  if($('meters').dataset.n!==String(metres)){

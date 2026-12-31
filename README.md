@@ -1,11 +1,9 @@
-# CHAOS RIFT — NEON ECLIPSE
+# CHAOS RIFT — Integrated Build 03
 
-Endless runner for Android and mobile browsers.
+Prototipo 3D Three.js de endless runner. Contiene modelos GLB y texturas integrados localmente en la app Android.
 
-## Android build
+GitHub Actions compila una APK debug al hacer push a main o ejecutar manualmente el workflow. Artefacto: Chaos-Rift-debug-apk.
 
-The Android wrapper is built with Gradle by GitHub Actions. Pushes to `main` and manual workflow dispatch build a debug APK and attach it as a workflow artifact.
+Estado: build temprana jugable. El personaje GLB es un blockout geométrico estático, sin rig ni clips de animación. Three.js usa WebGL + GLTFLoader y CDN jsDelivr; requiere internet al ejecutar. No es ray tracing físico.
 
-## Project status
-
-This repository is being initialized for the playable HTML runner and its Android WebView wrapper.
+Controles PC: flechas/A-D, espacio para saltar, S para deslizar. Android: botones táctiles y swipes.

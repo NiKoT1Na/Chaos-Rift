@@ -75,3 +75,9 @@ h2{font:clamp(34px,6vmin,66px)/.98 Race,sans-serif;text-transform:uppercase;lett
 }
 @media(max-height:375px) and (orientation:landscape){#instructions p:first-child{display:none}.panel{padding:8px 24px}#charge{width:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#leaves{display:none}}
+#charge{height:clamp(68px,11vmin,122px);min-height:0;grid-template:100% / 100%}
+@media(max-height:375px) and (orientation:landscape){#charge{height:56px}}
+#life{line-height:1}#life svg{overflow:visible}
+#life .off{color:#7283ac}
+#life .off use{opacity:.57}
+#life svg:not(.off){stroke:#fff7f2;stroke-width:1.4px}

@@ -30,3 +30,16 @@ jobs:
           name: PrismaRush-Android
           path: PrismaRush.apk
           if-no-files-found: error
+      - name: Game logic tests
+        run: node tests/race.cjs
+      - name: Install and play on an Android 15 emulator
+        timeout-minutes: 12
+        run: bash tests/emulator.sh
+      - name: Save Android test captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrismaRush-test
+          path: android-test/*.png
+          retention-days: 3
+          if-no-files-found: ignore

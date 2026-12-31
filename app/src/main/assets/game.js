@@ -9,8 +9,8 @@ const get=k=>{try{return localStorage.getItem('prisma.'+k)}catch(e){return null}
 const store=(k,v)=>{try{localStorage.setItem('prisma.'+k,v)}catch(e){}};
 const scene=new Scene($('world')),music=$('music'),muter=$('audio');
 let state='menu',sim=null,last=0,acc=0,notice=0,ctx,muted=get('sound')==='off';
-let best=Number(get('record'))||0,pressed={},finger=null,frame=0,seed=0;
-const touch=matchMedia('(pointer:coarse)').matches;
+let best=Number(get('record'))||0,finger=null,frame=0,seed=0;
+const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 music.volume=.45;
 for(let i=0;i<15;i++){
   const leaf=document.createElement('i');
@@ -52,13 +52,15 @@ document.addEventListener('fullscreenchange',()=>{
 });
 function record(){if(sim&&Math.floor(sim.d)>best){best=Math.floor(sim.d);store('record',best)}}
 function menu(){
+ $('cover').inert=false;
  cancelAnimationFrame(frame);record();state='menu';sim=null;
  show('hud',false);show('cover',true);show('modal',false);show('tools',true);
  set('best',format(best)+' m');music.pause();finger=null;
 }
 function dialog(mode){
+ $('cover').inert=true;
  state=mode;finger=null;cancelAnimationFrame(frame);music.pause();
- show('modal',true);show('tools',mode==='paused'&&innerWidth>700);show('hud',false);
+ show('modal',true);show('tools',mode==='paused'&&(innerWidth>700||innerHeight>540));show('hud',false);
  show('instructions',mode==='help');show('score',mode!=='help');show('x',mode!=='end');show('homeBtn',mode!=='help');
  let label='JUGAR',title='Controles';
  if(mode!=='help'){
@@ -94,7 +96,7 @@ function event(name,obj){
 function hud(){
  const s=sim;
  if($('life').dataset.n!==String(s.hearts)){
-  $('life').dataset.n=s.hearts;$('life').innerHTML=img('life').repeat(3);
+  $('life').dataset.n=s.hearts;$('life').innerHTML=img('heartIcon').repeat(3);
   [...$('life').children].forEach((e,i)=>e.classList.toggle('off',i>=s.hearts));
   $('life').setAttribute('aria-label',s.hearts+' vidas');
  }
@@ -104,12 +106,13 @@ function hud(){
  }
  set('count',format(s.prisms));set('multi',s.mult>1?'×'+s.mult:'');set('sector',s.title);
  $('line').firstElementChild.style.width=(s.railD/6)+'%';
- $('speed').firstElementChild.textContent=Math.round(s.speed*3.6);
+ const speed=Math.round(s.speed*3.6);if(Number($('speed').firstElementChild.textContent)!==speed)$('speed').firstElementChild.textContent=speed;
  let buffs=[];if(s.guard)buffs.push('ESCUDO');if(s.magnet)buffs.push('IMÁN '+Math.ceil(s.magnet)+' s');
  set('buff',buffs.join('\n'));
  $('charge').style.setProperty('--fill',(s.boost?s.boost/4.3*100:s.energy)+'%');
  $('rush').classList.toggle('ready',s.energy>=100);
- $('rush').lastElementChild.textContent=s.boost?'RUSH':s.energy===100?(touch?'¡TOCA!':'ESPACIO'):Math.round(s.energy)+'%';
+ const power=s.boost?'RUSH':s.energy===100?(touch?'¡TOCA!':'ESPACIO'):Math.round(s.energy)+'%';
+ if($('rush').lastElementChild.textContent!==power)$('rush').lastElementChild.textContent=power;
  set('cue',s.cue());if(notice<=0)set('banner','');
 }
 function draw(now){
@@ -121,7 +124,7 @@ function draw(now){
  frame=requestAnimationFrame(draw);
 }
 function resume(){
- unlock();musicOn();state='run';finger=null;pressed={};last=performance.now();acc=0;
+ unlock();musicOn();state='run';finger=null;last=performance.now();acc=0;
  show('hud',true);show('cover',false);show('modal',false);show('tools',false);
  document.activeElement.blur();scene.resize();cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);
 }

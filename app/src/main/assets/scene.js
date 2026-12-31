@@ -6,7 +6,7 @@ const pi=Math.PI, TAU=pi*2, {sin,cos,min,max,abs,floor}=Math;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const wrap=(v,n)=>((v%n)+n)%n;
 const media={};
-for(const f of ['sky','dusk','run','actions','deck']){
+for(const f of ['sky','dusk','night','run','actions','deck']){
  const i=new Image();i.src=f+'.webp';media[f]=i;
 }
 const ready=Promise.all(Object.values(media).map(i=>i.decode?i.decode():new Promise((resolve,reject)=>{i.onload=resolve;i.onerror=reject})));
@@ -132,11 +132,11 @@ cache();
 class Scene {
  constructor(canvas){
   this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.parts=[];this.flash=0;this.shake=0;
-  this.motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;this.ready=ready;this.resize();
+  this.scale=1;this.lateFrames=0;this.samples=0;this.motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;this.ready=ready;this.resize();
  }
  resize(){
   const el=this.canvas,w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;
-  const d=min(2,devicePixelRatio||1,Math.sqrt(2500000/(w*h)));
+  const d=min(2,devicePixelRatio||1,Math.sqrt(2300000/(w*h)))*this.scale;
   el.width=Math.round(w*d);el.height=Math.round(h*d);this.w=w;this.h=h;
   this.c.setTransform(el.width/w,0,0,el.height/h,0,0);this.portrait=w<h;
   this.c.imageSmoothingEnabled=true;
@@ -157,7 +157,7 @@ class Scene {
   this.center=w*.5;
  }
  point(q){
-  const t=1-q;
+  const t=max(0,1-q);
   return {x:this.center-this.follow*q+this.bend*t*t+this.wave*t*t*(1-q*3),y:this.hor+(this.foot-this.hor)*q,u:this.unit*q,v:this.up*q,q};
  }
  at(z){return this.point(this.focus/(this.focus+z))}
@@ -177,12 +177,15 @@ class Scene {
   const wide=max(w*1.18,h*2.1),high=wide/2;
   const bgx=(w-wide)*.5-bend*.26, bgy=clamp(this.hor-high*.435,h-high,0);
   const phase=s.d%1800;
-  const f=clamp((phase-523)/103)*clamp((1800-phase)/124);
-  if(f<1)c.drawImage(media.sky,bgx,bgy,wide,high);
-  if(f>0){c.globalAlpha=f;c.drawImage(media.dusk,bgx,bgy,wide,high);c.globalAlpha=1}
-  if(phase>1150){
-   const v=clamp((phase-1150)/100)*clamp((1800-phase)/135);
-   c.globalAlpha=.56*v;rect(c,'#17146a',0,0,w,h);c.globalAlpha=v;
+  const dusk=clamp((phase-517)/100)*clamp((1220-phase)/100);
+  const night=clamp((phase-1120)/100)*clamp((1800-phase)/118);
+  const paint=(bg,alpha=1)=>{c.globalAlpha=alpha;c.drawImage(bg,bgx,bgy,wide,high)};
+  if(phase<617||phase>1682)paint(media.sky);
+  if(dusk>0)paint(media.dusk,phase>=617?1:dusk);
+  if(night>0)paint(media.night,night);
+  c.globalAlpha=1;
+  if(night>0){
+   c.globalAlpha=night;
    for(let i=0;i<58;i++){
     const x=wrap(i*1381-s.d*(1+i%4)*.26,w),y=(i*2197%449)/449*h*.58;
     const l=(i%3+1)*(1+sin(i+s.t*3));
@@ -194,7 +197,7 @@ class Scene {
  track(s){
   const {c,w,h}=this;
   const q0=this.focus/(this.focus+152),qEnd=(h*1.06-this.hor)/(this.foot-this.hor);
-  const steps=Math.ceil(clamp(h*.27,125,295));
+  const steps=Math.ceil(clamp(h*.27*this.scale,112,290));
   let p=this.point(q0);
   const img=media.deck,dim=img.height,period=16;
   const parts=[];let rail=false;
@@ -204,8 +207,8 @@ class Scene {
    const x=(b.x+p.x)*.5,y=p.y,width=1.56*(b.u+p.u),dy=b.y-p.y+.8;
    const isRail=Race.railAt((far+near)*.5);
    if(!isRail){
-    const v=wrap(-far,period)/period*dim,srcH=max(.8,min(dim-v,(far-near)/period*dim));
-    c.drawImage(img,0,v,dim,srcH,x-width*.5,y,width,dy);
+    const v=min(dim-3,wrap(-far,period)/period*dim),srcH=max(2,min(dim-v,(far-near)/period*dim));
+    c.drawImage(img,0,v,dim,srcH,x-width*.5,y-.28,width,dy+.5);
     if(s.zone!==0)rect(c,s.zone===1?'#f271642c':'#5515cf40',x-width*.5,y,width,dy);
    }
    if(isRail!==rail||j===1||j%10===0||j===steps)parts.push({a:p,b:b,rail:isRail});
@@ -238,8 +241,9 @@ class Scene {
   const {c,w}=this;
   for(let i=Math.floor((s.d+128)/8);i>=Math.floor((s.d-9)/8);i--){
    const z=i*8-s.d;
-   if(z<-this.focus*.58||i<0||Race.railAt(i*8))continue;
+   if(z<-this.focus*.52||i<0||Race.railAt(i*8))continue;
    let p=this.at(z),u=p.u,v=p.v;
+   if(z<0)c.globalAlpha=clamp(1+z/(this.focus*.51));
    if(i%9===3){
     c.drawImage(fx.arch,p.x-u*1.733,p.y-v*3.74,u*3.466,v*3.74);
    }
@@ -254,6 +258,7 @@ class Scene {
      rect(c,i%2?'#ff4d5b':'#edf9ff',x-u*.024,p.y-v*.36,u*.048,v*.14);
     }
    }
+   c.globalAlpha=1;
   }
  }
  objects(s){
@@ -355,6 +360,16 @@ class Scene {
    c.restore();
  }
  render(s,dt){
+  if(dt>0){
+   this.samples++;if(dt>.034)this.lateFrames++;
+   if(this.samples>=48){
+    const previous=this.scale;
+    if(this.lateFrames>15)this.scale=max(.72,this.scale-.14);
+    if(this.lateFrames===0&&this.scale<1)this.scale=min(1,this.scale+.035);
+    if(abs(previous-this.scale)>.001)this.resize();
+    this.samples=0;this.lateFrames=0;
+   }
+  }
   const {c,w,h}=this;this.setup(s);
   c.save();
   if(this.shake&&this.motion)c.translate(sin(s.t*83)*this.shake,cos(s.t*124)*this.shake*.4);

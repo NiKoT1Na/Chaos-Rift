@@ -132,6 +132,7 @@ class Race {
     for(const a of this.items){if(a.d-this.d>7||this.over)break;this.check(a)}
   }
   cue(){
+    if(this.boost>0)return '';
     if(this.d<9)return '';
     if(this.d<42)return 'RECOGE LOS PRISMAS';
     if(this.d>=53&&this.d<79)return this.d>64?'¡SALTA!':'PREPARA EL SALTO';

@@ -357,7 +357,7 @@ async function init(){
   heroMaps=characters;makeMaterials();createSky(back);createRoad();for(let i=0;i<SEGMENTS;i++)segments.push(createSegment(i));createHero();createWeather();applyQuality();
   state.mode='menu';ready=true;$('start').disabled=false;$('start').innerHTML='ENTRAR AL RIFT <span>›</span>';$('loading-note').textContent='';$('loading-note').hidden=true;
   requestAnimationFrame(t=>{lastTime=t;render(t);});
- }catch(e){console.error('Chaos Rift startup',e);$('loading-note').textContent='No se pudo iniciar WebGL. Verifica tu conexión y recarga; usa un navegador actualizado.';$('start').textContent='NO DISPONIBLE';}
+ }catch(e){console.warn('WebGL no disponible; iniciando modo compatible',e);try{const f=await import('./fallback.js?v=crimson-04');await f.startFallback();}catch(err){console.error('Chaos Rift startup',err);$('loading-note').textContent='No fue posible cargar los recursos. Recarga la página.';$('start').textContent='REINTENTAR';$('start').disabled=false;$('start').onclick=()=>location.reload();}}
 }
 // Test hook: no state mutation, just diagnostics for version and gameplay.
 window.chaosRiftDiagnostics=()=>({build:'04-crimson-eclipse',ready,mode:state.mode,health:state.health,distance:Math.floor(state.distance),score:Math.floor(state.score),quality,objects:objects.length,lane:state.lane,y:state.y,slide:state.slide,energy:state.energy});

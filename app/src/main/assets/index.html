@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090512"><title>CHAOS RIFT</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090512;color:#fff;font-family:system-ui,Arial;touch-action:none}
+canvas{display:block;width:100%;height:100%;background:radial-gradient(ellipse at 50% 30%,#39205a,#110c20 65%,#07050c)}
+#hud{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;font-weight:800;letter-spacing:.08em;text-shadow:0 2px 8px #000}
+#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#080511bb;padding:24px;text-align:center}
+.card{max-width:360px;width:100%;padding:28px 22px;border:1px solid #a34cff88;border-radius:22px;background:linear-gradient(145deg,#211333ee,#0b0813f2);box-shadow:0 0 50px #962aff33}
+h1{font-size:clamp(34px,12vw,54px);line-height:.95;margin:0 0 8px;color:#e4caff;text-shadow:0 0 24px #b54cff}
+p{color:#c7b8d8}button{border:0;border-radius:14px;padding:15px 22px;background:linear-gradient(90deg,#8e28d8,#e04478);color:white;font-weight:900;font-size:16px;width:100%;margin-top:12px}
+.small{font-size:12px;color:#a99ab8}#controls{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.pad{pointer-events:auto;background:#351852bb;border:1px solid #bb76ff99;color:white;border-radius:18px;padding:16px 20px;font-size:20px;font-weight:900}
+</style></head>
+<body>
+<canvas id="game"></canvas><div id="hud"><span id="distance">0 m</span><span id="rings">◈ 0</span><span id="score">0</span></div>
+<div id="controls"><button class="pad" id="left">◀</button><button class="pad" id="jump">▲</button><button class="pad" id="right">▶</button></div>
+<div id="panel"><div class="card"><h1>CHAOS RIFT</h1><div style="color:#e4a5ff;font-weight:800;letter-spacing:.22em">NEON ECLIPSE</div><p>Corre entre dimensiones. Esquiva, salta y recoge anillos.</p><button id="start">INICIAR CARRERA</button><p class="small">Desliza para moverte · Toca los controles · Teclado en PC</p></div></div>
+<script>
+(()=>{const c=document.querySelector('canvas'),x=c.getContext('2d'),panel=document.querySelector('#panel'),start=document.querySelector('#start');let w,h,dpr,lane=1,playerY=0,vy=0,obs=[],rings=[],dist=0,score=0,coins=0,speed=6,live=false,last=0,spawn=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function reset(){lane=1;playerY=0;vy=0;obs=[];rings=[];dist=0;score=0;coins=0;speed=6;spawn=0;live=true;panel.style.display='none';last=performance.now();requestAnimationFrame(loop)}
+function move(n){lane=Math.max(0,Math.min(2,lane+n))}function jump(){if(playerY===0)vy=15}
+function project(v,z){let p=1-z/650;return {x:w/2+(v-1)*Math.min(w*.21,115)*p,y:h*.38+p*h*.52,p}}
+function loop(t){if(!live)return;let dt=Math.min((t-last)/16.67,2);last=t;dist+=speed*.18*dt;score=Math.floor(dist*10);speed=Math.min(15,6+dist/900);spawn+=dt;if(spawn>Math.max(18,48-dist/100)){spawn=0;let ln=Math.floor(Math.random()*3);obs.push({lane:ln,z:600,type:Math.random()<.3?'low':'block'});if(Math.random()<.75)rings.push({lane:Math.floor(Math.random()*3),z:640})}vy-=.8*dt;playerY=Math.max(0,playerY+vy*dt);if(playerY===0)vy=0;obs.forEach(o=>o.z-=speed*dt);rings.forEach(r=>r.z-=speed*dt);obs=obs.filter(o=>o.z>-30);rings=rings.filter(r=>r.z>-30);
+const px=w/2+(lane-1)*Math.min(w*.21,115),py=h*.81-playerY*4;
+for(const o of obs){let q=project(o.lane,o.z);if(o.z<38&&o.z>-5&&o.lane===lane&&playerY<22){live=false;panel.style.display='flex';panel.querySelector('h1').textContent='RIFT COLLAPSED';panel.querySelector('p').textContent='Distancia: '+Math.floor(dist)+' m · Anillos: '+coins+' · Puntuación: '+score;start.textContent='VOLVER A CORRER';}}
+rings=rings.filter(r=>{let q=project(r.lane,r.z);if(r.z<40&&r.z>-8&&r.lane===lane){coins++;return false}return true});
+draw(px,py);document.querySelector('#distance').textContent=Math.floor(dist)+' m';document.querySelector('#rings').textContent='◈ '+coins;document.querySelector('#score').textContent=score; if(live)requestAnimationFrame(loop)}
+function draw(px,py){x.clearRect(0,0,w,h);let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#170e28');g.addColorStop(1,'#090610');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<34;i++){let yy=(i*37+dist*3)%h;x.fillStyle='#c68aff';x.globalAlpha=.15+(i%3)*.08;x.fillRect((i*83)%w,yy,2,2)}x.globalAlpha=1;
+x.strokeStyle='#a34cff66';x.lineWidth=2;for(let j=0;j<4;j++){x.beginPath();x.moveTo(w/2+(j-1.5)*w*.08,h*.38);x.lineTo(w/2+(j-1.5)*w*.38,h);x.stroke()}for(let i=0;i<12;i++){let z=(i*56+dist*9)%650,q=project(1,z);x.strokeStyle='#a64dff44';x.beginPath();x.moveTo(w/2-q.p*w*.42,q.y);x.lineTo(w/2+q.p*w*.42,q.y);x.stroke()}
+obs.forEach(o=>{let q=project(o.lane,o.z),s=16+q.p*54;x.fillStyle=o.type==='low'?'#e34e9c':'#6e35bd';x.shadowColor='#c13cff';x.shadowBlur=16*q.p;x.fillRect(q.x-s/2,q.y-s,s,s);x.shadowBlur=0});rings.forEach(r=>{let q=project(r.lane,r.z),s=5+q.p*13;x.strokeStyle='#ffda68';x.lineWidth=3;x.beginPath();x.arc(q.x,q.y-s,s,0,Math.PI*2);x.stroke()});
+x.save();x.translate(px,py);x.shadowColor='#be46ff';x.shadowBlur=22;x.fillStyle='#171222';x.beginPath();x.ellipse(0,0,17,28,0,0,Math.PI*2);x.fill();x.fillStyle='#e5c7ff';x.beginPath();x.arc(0,-30,12,0,Math.PI*2);x.fill();x.fillStyle='#181021';x.beginPath();x.arc(0,-34,13,Math.PI,Math.PI*2);x.fill();x.fillStyle='#d84a8b';x.fillRect(-14,-40,7,5);x.fillRect(7,-40,7,5);x.fillStyle='#c48aff';x.fillRect(-7,-5,5,18);x.fillRect(3,-5,5,18);x.restore()}
+start.onclick=reset;document.querySelector('#left').onclick=()=>move(-1);document.querySelector('#right').onclick=()=>move(1);document.querySelector('#jump').onclick=jump;
+let sx=0,sy=0;addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>Math.abs(dy)){move(dx>0?1:-1)}else if(dy< -20)jump()},{passive:true});addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key==='ArrowUp'||e.key===' ')jump()});
+})();
+</script></body></html>

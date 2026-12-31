@@ -71,42 +71,42 @@ function createAnimeHero(){
  const iris=new THREE.MeshStandardMaterial({color:0x9d48e8,roughness:.25,emissive:0x45118a,emissiveIntensity:.35});
  const black=new THREE.MeshStandardMaterial({color:0x160f25,roughness:.4});
  function mesh(geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
- function limb(a,b,r1,r2,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const m=mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),mat,...A.clone().add(B).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m}
+ function limb(a,b,r1,r2,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const m=mesh(new THREE.CylinderGeometry(r2,r1,d.length(),24,1),mat,...A.clone().add(B).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m}
  // legs and tall boots
  for(const x of [-.19,.19]){
   limb([x,.22,0],[x,.82,0],.105,.09,skin);
-  mesh(new THREE.CapsuleGeometry(.105,.43,4,8),uniform,x,.34,.035);
+  mesh(new THREE.CapsuleGeometry(.105,.43,10,20),uniform,x,.34,.035);
   mesh(new THREE.BoxGeometry(.25,.12,.38),hairDark,x,.12,.10);
   mesh(new THREE.BoxGeometry(.23,.07,.12),trim,x,.51,.10);
  }
  // flared pleated skirt
- mesh(new THREE.CylinderGeometry(.43,.31,.38,12,1,true),uniform,0,1.03,0);
- mesh(new THREE.TorusGeometry(.33,.035,8,24),trim,0,.84,0);
+ mesh(new THREE.CylinderGeometry(.43,.31,.38,48,4,true),uniform,0,1.03,0);
+ mesh(new THREE.TorusGeometry(.33,.025,16,48),trim,0,.84,0);
  for(let i=0;i<8;i++){const a=i*Math.PI/4;mesh(new THREE.BoxGeometry(.025,.28,.025),trim,Math.sin(a)*.34,1.02,Math.cos(a)*.34,0,a,0)}
  // torso, collar and tie
- mesh(new THREE.CapsuleGeometry(.22,.42,5,10),uniform,0,1.43,0);
+ mesh(new THREE.CapsuleGeometry(.22,.42,12,24),uniform,0,1.43,0);
  mesh(new THREE.ConeGeometry(.13,.2,4),white,0,1.68,.04,0,Math.PI/4,0);
  mesh(new THREE.ConeGeometry(.055,.25,4),trim,0,1.48,.19,Math.PI,0,0);
  // arms with cuffs
  limb([-.22,1.58,0],[-.43,1.12,.04],.09,.065,uniform);
  limb([.22,1.58,0],[.43,1.12,.04],.09,.065,uniform);
- mesh(new THREE.SphereGeometry(.085,12,10),skin,-.43,1.08,.05);
+ mesh(new THREE.SphereGeometry(.085,24,20),skin,-.43,1.08,.05);
  mesh(new THREE.SphereGeometry(.085,12,10),skin,.43,1.08,.05);
  mesh(new THREE.TorusGeometry(.085,.018,6,14),trim,-.34,1.28,.05,Math.PI/2,0,0);
  mesh(new THREE.TorusGeometry(.085,.018,6,14),trim,.34,1.28,.05,Math.PI/2,0,0);
  // neck and face, facing camera (+Z)
- mesh(new THREE.CylinderGeometry(.09,.1,.16,12),skin,0,1.78,0);
- mesh(new THREE.SphereGeometry(.31,24,20),skin,0,2.08,.035);
+ mesh(new THREE.CylinderGeometry(.09,.1,.16,24),skin,0,1.78,0);
+ mesh(new THREE.SphereGeometry(.31,48,36),skin,0,2.08,.035);
  // hair cap, side locks and long twin tails
- mesh(new THREE.SphereGeometry(.325,24,16,0,Math.PI*2,0,Math.PI*.62),hair,0,2.18,-.005);
- mesh(new THREE.SphereGeometry(.19,16,12),hair,-.27,2.02,-.015);
+ mesh(new THREE.SphereGeometry(.325,48,32,0,Math.PI*2,0,Math.PI*.62),hair,0,2.18,-.005);
+ mesh(new THREE.SphereGeometry(.19,32,24),hair,-.27,2.02,-.015);
  mesh(new THREE.SphereGeometry(.19,16,12),hair,.27,2.02,-.015);
  for(const side of [-1,1]){
   limb([side*.24,2.15,-.05],[side*.38,1.75,-.13],.13,.07,hair);
   limb([side*.38,1.75,-.13],[side*.43,1.42,-.12],.07,.025,hair);
  }
  // fringe locks over forehead
- for(let i=0;i<5;i++){const x=-.22+i*.11;const b=mesh(new THREE.ConeGeometry(.075,.25,8),hair,x,2.24,.235,0,0,(i-2)*-.13);b.scale.y=1.2}
+ for(let i=0;i<5;i++){const x=-.22+i*.11;const b=mesh(new THREE.ConeGeometry(.075,.25,24),hair,x,2.24,.235,0,0,(i-2)*-.13);b.scale.y=1.2}
  // eyes, brows, nose and mouth
  for(const x of [-.12,.12]){
   mesh(new THREE.SphereGeometry(.067,16,12),white,x,2.09,.294);
@@ -117,9 +117,24 @@ function createAnimeHero(){
  }
  mesh(new THREE.SphereGeometry(.022,8,6),skin,0,2.02,.31);
  mesh(new THREE.TorusGeometry(.035,.008,6,12,Math.PI),hairDark,0,1.98,.30,Math.PI,0,0);
+
+ // A single flowing back-hair mantle gives the silhouette a clear feminine anime read.
+ const backHair=mesh(new THREE.SphereGeometry(1,48,32),hair,0,1.93,-.19);
+ backHair.scale.set(.34,.62,.22);
+ for(let side of [-1,1]){
+  const lock=mesh(new THREE.CapsuleGeometry(.105,.72,12,20),hair,side*.25,1.52,-.20,side*.10,0,side*-.12);
+  lock.scale.set(.82,1.12,.8);
+  const ribbon=mesh(new THREE.CapsuleGeometry(.018,.55,8,12),trim,side*.30,1.50,-.095,side*.08,0,side*-.12);
+  ribbon.scale.set(.7,1,.7);
+ }
+ // Rounded shoulder silhouette and tailored jacket panels.
+ mesh(new THREE.SphereGeometry(.19,32,24),uniform,-.19,1.58,0,0,0,-.2).scale.set(1,.78,.82);
+ mesh(new THREE.SphereGeometry(.19,32,24),uniform,.19,1.58,0,0,0,.2).scale.set(1,.78,.82);
+ mesh(new THREE.BoxGeometry(.035,.34,.025),trim,0,1.42,.218);
+
  // beret and luminous hair ornament
- mesh(new THREE.CylinderGeometry(.23,.28,.10,20),hairDark,0,2.43,-.01);
- mesh(new THREE.SphereGeometry(.27,20,12,0,Math.PI*2,0,Math.PI/2),hairDark,0,2.45,-.01);
+ mesh(new THREE.CylinderGeometry(.23,.28,.10,40),hairDark,0,2.43,-.01);
+ mesh(new THREE.SphereGeometry(.27,40,24,0,Math.PI*2,0,Math.PI/2),hairDark,0,2.45,-.01);
  mesh(new THREE.SphereGeometry(.055,12,10),trim,.20,2.42,.13);
  // shoulders and jacket details
  mesh(new THREE.SphereGeometry(.105,12,10),trim,-.2,1.61,.02);

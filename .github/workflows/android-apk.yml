@@ -15,11 +15,31 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Package integrated game and 3D assets
+        run: |
+          mkdir -p app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+          cp style.css app/src/main/assets/style.css
+          rm -rf app/src/main/assets/src
+          cp -R src app/src/main/assets/src
+          rm -rf app/src/main/assets/assets
+          cp -R assets app/src/main/assets/assets
+          test "$(find app/src/main/assets/assets/models -name '*.glb' | wc -l)" -ge 13
+          test "$(find app/src/main/assets/assets/textures -name '*.png' | wc -l)" -ge 6
+          echo "Packaged GLB models: $(find app/src/main/assets/assets/models -name '*.glb' | wc -l)"
+          echo "Packaged PNG textures: $(find app/src/main/assets/assets/textures -name '*.png' | wc -l)"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+      - name: Verify APK includes assets
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -q 'assets/assets/models/protagonist_schoolgirl_v01.glb'
+          unzip -l "$APK" | grep -q 'assets/assets/textures/hero_uniform_albedo_1k.png'
+          ls -lh "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Chaos-Rift-debug-apk
+          name: Chaos-Rift-integrated-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

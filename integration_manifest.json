@@ -1,0 +1,8 @@
+{
+  "project": "CHAOS RIFT",
+  "build": "Integrated Build 03",
+  "models": 13,
+  "textures": 6,
+  "android": "WebView",
+  "githubBranch": "integrated-build-03"
+}

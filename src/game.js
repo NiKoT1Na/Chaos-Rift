@@ -44,6 +44,74 @@ let hero=null, heroBaseY=0, lane=1, jumping=false, sliding=false, jumpV=0, slide
 const hudDist=document.querySelector('#distance'),hudScore=document.querySelector('#score'),status=document.querySelector('#status'),power=document.querySelector('#power');
 const overlay=document.querySelector('#overlay');
 const matGlow=new THREE.MeshStandardMaterial({color:0x9b2aff,emissive:0x6b0cff,emissiveIntensity:2.2,metalness:.3,roughness:.25});
+
+function createAnimeHero(){
+ const g=new THREE.Group();
+ const skin=new THREE.MeshStandardMaterial({color:0xffd0c8,roughness:.72});
+ const hair=new THREE.MeshStandardMaterial({color:0xb9a0e9,roughness:.3,metalness:.08,emissive:0x251039,emissiveIntensity:.25});
+ const hairDark=new THREE.MeshStandardMaterial({color:0x39204f,roughness:.35});
+ const uniform=new THREE.MeshStandardMaterial({color:0x211a38,roughness:.42,metalness:.18});
+ const trim=new THREE.MeshStandardMaterial({color:0xe94dba,metalness:.55,roughness:.24,emissive:0x8c1a80,emissiveIntensity:.8});
+ const white=new THREE.MeshStandardMaterial({color:0xfff2f7,roughness:.4});
+ const iris=new THREE.MeshStandardMaterial({color:0x9d48e8,roughness:.25,emissive:0x45118a,emissiveIntensity:.35});
+ const black=new THREE.MeshStandardMaterial({color:0x160f25,roughness:.4});
+ function mesh(geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+ function limb(a,b,r1,r2,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const m=mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),mat,...A.clone().add(B).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m}
+ // legs and tall boots
+ for(const x of [-.19,.19]){
+  limb([x,.22,0],[x,.82,0],.105,.09,skin);
+  mesh(new THREE.CapsuleGeometry(.105,.43,4,8),uniform,x,.34,.035);
+  mesh(new THREE.BoxGeometry(.25,.12,.38),hairDark,x,.12,.10);
+  mesh(new THREE.BoxGeometry(.23,.07,.12),trim,x,.51,.10);
+ }
+ // flared pleated skirt
+ mesh(new THREE.CylinderGeometry(.43,.31,.38,12,1,true),uniform,0,1.03,0);
+ mesh(new THREE.TorusGeometry(.33,.035,8,24),trim,0,.84,0);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;mesh(new THREE.BoxGeometry(.025,.28,.025),trim,Math.sin(a)*.34,1.02,Math.cos(a)*.34,0,a,0)}
+ // torso, collar and tie
+ mesh(new THREE.CapsuleGeometry(.22,.42,5,10),uniform,0,1.43,0);
+ mesh(new THREE.ConeGeometry(.13,.2,4),white,0,1.68,.04,0,Math.PI/4,0);
+ mesh(new THREE.ConeGeometry(.055,.25,4),trim,0,1.48,.19,Math.PI,0,0);
+ // arms with cuffs
+ limb([-.22,1.58,0],[-.43,1.12,.04],.09,.065,uniform);
+ limb([.22,1.58,0],[.43,1.12,.04],.09,.065,uniform);
+ mesh(new THREE.SphereGeometry(.085,12,10),skin,-.43,1.08,.05);
+ mesh(new THREE.SphereGeometry(.085,12,10),skin,.43,1.08,.05);
+ mesh(new THREE.TorusGeometry(.085,.018,6,14),trim,-.34,1.28,.05,Math.PI/2,0,0);
+ mesh(new THREE.TorusGeometry(.085,.018,6,14),trim,.34,1.28,.05,Math.PI/2,0,0);
+ // neck and face, facing camera (+Z)
+ mesh(new THREE.CylinderGeometry(.09,.1,.16,12),skin,0,1.78,0);
+ mesh(new THREE.SphereGeometry(.31,24,20),skin,0,2.08,.035);
+ // hair cap, side locks and long twin tails
+ mesh(new THREE.SphereGeometry(.325,24,16,0,Math.PI*2,0,Math.PI*.62),hair,0,2.18,-.005);
+ mesh(new THREE.SphereGeometry(.19,16,12),hair,-.27,2.02,-.015);
+ mesh(new THREE.SphereGeometry(.19,16,12),hair,.27,2.02,-.015);
+ for(const side of [-1,1]){
+  limb([side*.24,2.15,-.05],[side*.38,1.75,-.13],.13,.07,hair);
+  limb([side*.38,1.75,-.13],[side*.43,1.42,-.12],.07,.025,hair);
+ }
+ // fringe locks over forehead
+ for(let i=0;i<5;i++){const x=-.22+i*.11;const b=mesh(new THREE.ConeGeometry(.075,.25,8),hair,x,2.24,.235,0,0,(i-2)*-.13);b.scale.y=1.2}
+ // eyes, brows, nose and mouth
+ for(const x of [-.12,.12]){
+  mesh(new THREE.SphereGeometry(.067,16,12),white,x,2.09,.294);
+  mesh(new THREE.SphereGeometry(.039,14,10),iris,x,2.085,.35);
+  mesh(new THREE.SphereGeometry(.018,10,8),black,x,2.085,.379);
+  mesh(new THREE.SphereGeometry(.012,8,6),white,x-.012,2.105,.392);
+  mesh(new THREE.BoxGeometry(.10,.018,.025),hairDark,x,2.19,.29,0,0,x<0?.12:-.12);
+ }
+ mesh(new THREE.SphereGeometry(.022,8,6),skin,0,2.02,.31);
+ mesh(new THREE.TorusGeometry(.035,.008,6,12,Math.PI),hairDark,0,1.98,.30,Math.PI,0,0);
+ // beret and luminous hair ornament
+ mesh(new THREE.CylinderGeometry(.23,.28,.10,20),hairDark,0,2.43,-.01);
+ mesh(new THREE.SphereGeometry(.27,20,12,0,Math.PI*2,0,Math.PI/2),hairDark,0,2.45,-.01);
+ mesh(new THREE.SphereGeometry(.055,12,10),trim,.20,2.42,.13);
+ // shoulders and jacket details
+ mesh(new THREE.SphereGeometry(.105,12,10),trim,-.2,1.61,.02);
+ mesh(new THREE.SphereGeometry(.105,12,10),trim,.2,1.61,.02);
+ g.scale.setScalar(1);return g;
+}
+
 function addFallbackHero(){const group=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,5,10),new THREE.MeshStandardMaterial({color:0x25213d,metalness:.25,roughness:.45}));body.position.y=1.25;group.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color:0xffd5c8}));head.position.y=2.15;group.add(head);return group}
 function fitModel(obj,height){const box=new THREE.Box3().setFromObject(obj);const size=box.getSize(new THREE.Vector3());const s=height/Math.max(size.y,.001);obj.scale.setScalar(s);const b2=new THREE.Box3().setFromObject(obj);obj.position.y-=b2.min.y;return obj}
 function setHeroPose(){if(!hero)return;hero.position.x=THREE.MathUtils.damp(hero.position.x,lanes[lane],12,clock.getDelta());if(sliding){hero.scale.y=THREE.MathUtils.damp(hero.scale.y,.58,16,clock.getDelta())}else{hero.scale.y=THREE.MathUtils.damp(hero.scale.y,1,12,clock.getDelta())}}
@@ -66,13 +134,13 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  }
  composer.render()}
 async function init(){status.textContent='CARGANDO MODELOS 3D…';addAtmosphere();try{
- const names=['protagonist_schoolgirl_v01','dimension_01_gothic_avenue','dimension_portal_gate','collectible_chaos_ring','obstacle_jump_crystal','obstacle_slide_barrier','obstacle_lane_spikes','powerup_energy_shield','powerup_chaos_spear','gothic_rift_arch','gothic_tower_module','rift_crystal','basalt_energy_obstacle'];
+ const names=['dimension_01_gothic_avenue','dimension_portal_gate','collectible_chaos_ring','obstacle_jump_crystal','obstacle_slide_barrier','obstacle_lane_spikes','powerup_energy_shield','powerup_chaos_spear','gothic_rift_arch','gothic_tower_module','rift_crystal','basalt_energy_obstacle'];
  await Promise.all(names.map(loadModel));
  const avenue=cloneModel('dimension_01_gothic_avenue');avenue.position.set(0,0,-48);avenue.scale.setScalar(1);addWorld(avenue);
  for(let i=0;i<5;i++){const tower=cloneModel('gothic_tower_module');tower.position.set(i%2?8:-8,0,-12-i*25);tower.scale.setScalar(1.1);addWorld(tower)}
  for(let i=0;i<3;i++){const arch=cloneModel('gothic_rift_arch');arch.position.set(0,0,-20-i*45);addWorld(arch)}
  const gate=cloneModel('dimension_portal_gate');gate.position.set(0,0,-30);addWorld(gate);
- hero=fitModel(cloneModel('protagonist_schoolgirl_v01'),2.65);hero.position.set(0,0,1.2);heroBaseY=hero.position.y;hero.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(hero);
+ hero=createAnimeHero();hero.position.set(0,0,1.2);heroBaseY=hero.position.y;hero.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(hero);
  }catch(e){console.error(e);hero=fitModel(addFallbackHero(),2.65);hero.position.set(0,0,1.2);scene.add(hero);status.textContent='MODO DE RESPALDO · REVISA LA CONSOLA'} 
  status.textContent='RIFT ESTABLE · PREPARADA';}
 function start(){distance=0;shards=0;speed=17;spawnT=.2;lane=1;shieldT=0;spearT=0;hudDist.textContent='0000';hudScore.textContent='0';power.textContent='';for(let i=world.length-1;i>=0;i--){const o=world[i];if(o.userData && o.userData.kind){scene.remove(o);world.splice(i,1)}}alive=true;overlay.style.display='none';}

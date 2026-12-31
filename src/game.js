@@ -1,15 +1,78 @@
-import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-const canvas=document.querySelector('#scene'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x090613);scene.fog=new THREE.FogExp2(0x10091c,.018);const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,180);camera.position.set(0,5,10.8);
-scene.add(new THREE.HemisphereLight(0x9c8cff,0x130718,2));const key=new THREE.DirectionalLight(0xffd6fa,2.8);key.position.set(-5,10,5);scene.add(key);const glow=new THREE.PointLight(0xe52cff,40,28);glow.position.set(0,5,-12);scene.add(glow);
-const loader=new GLTFLoader(),assets={};async function load(n){assets[n]=(await loader.loadAsync('./assets/models/'+n+'.glb')).scene;return assets[n]}const clone=n=>assets[n].clone(true);
-const lanes=[-2.2,0,2.2],world=[];function add(o){scene.add(o);world.push(o);return o}const floor=new THREE.Mesh(new THREE.PlaneGeometry(16,190),new THREE.MeshStandardMaterial({color:0x171020,metalness:.5,roughness:.65}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.1,-65);scene.add(floor);const grid=new THREE.GridHelper(16,32,0x9e2bd4,0x392044);grid.position.set(0,-.07,-65);grid.scale.z=12;scene.add(grid);
-let hero,lane=1,alive=false,jumping=false,sliding=false,jumpV=0,slideT=0,distance=0,score=0,speed=17,spawn=0,shield=0,spear=0;const clock=new THREE.Clock(),$=id=>document.getElementById(id);
-function fit(o,h){const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());o.scale.setScalar(h/Math.max(s.y,.001));const bb=new THREE.Box3().setFromObject(o);o.position.y-=bb.min.y;return o}
-function spawnThing(kind){const l=Math.floor(Math.random()*3),x=lanes[l];let name;if(kind==='obstacle'){const r=Math.random();name=r<.38?'obstacle_jump_crystal':r<.72?'obstacle_slide_barrier':'obstacle_lane_spikes'}else name=Math.random()<.2?(Math.random()<.5?'powerup_energy_shield':'powerup_chaos_spear'):'collectible_chaos_ring';const o=clone(name);o.position.set(x,kind==='obstacle'?0:1.2,-48);o.userData={kind:kind==='obstacle'?'obstacle':name.startsWith('powerup')?'power':'shard',lane:l,power:name};add(o)}
-function action(a){if(!alive)return;if(a==='left')lane=Math.max(0,lane-1);if(a==='right')lane=Math.min(2,lane+1);if(a==='jump'&&!jumping&&!sliding){jumping=true;jumpV=9.2}if(a==='slide'&&!jumping){sliding=true;slideT=.7}}
-function start(){for(let i=world.length-1;i>=0;i--){if(world[i].userData.kind){scene.remove(world[i]);world.splice(i,1)}}distance=0;score=0;speed=17;spawn=.2;lane=1;shield=spear=0;$('distance').textContent='0000';$('score').textContent='0';$('power').textContent='';alive=true;$('overlay').style.display='none'}
-$('start').addEventListener('click',start);document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();action(b.dataset.action)}));addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))action('left');if(['ArrowRight','d','D'].includes(e.key))action('right');if([' ','ArrowUp','w','W'].includes(e.key))action('jump');if(['ArrowDown','s','S'].includes(e.key))action('slide')});let sx=0,sy=0;canvas.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});canvas.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>22)action(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'jump':'slide'))},{passive:true});
-async function init(){$('status').textContent='CARGANDO MODELOS 3D…';const names=['protagonist_schoolgirl_v01','dimension_01_gothic_avenue','dimension_portal_gate','collectible_chaos_ring','obstacle_jump_crystal','obstacle_slide_barrier','obstacle_lane_spikes','powerup_energy_shield','powerup_chaos_spear','gothic_rift_arch','gothic_tower_module','rift_crystal','basalt_energy_obstacle'];await Promise.all(names.map(load));let avenue=clone('dimension_01_gothic_avenue');avenue.position.set(0,0,-48);add(avenue);for(let i=0;i<5;i++){let t=clone('gothic_tower_module');t.position.set(i%2?8:-8,0,-12-i*25);t.scale.setScalar(1.1);add(t)}for(let i=0;i<3;i++){let a=clone('gothic_rift_arch');a.position.set(0,0,-20-i*45);add(a)}let gate=clone('dimension_portal_gate');gate.position.set(0,0,-30);add(gate);hero=fit(clone('protagonist_schoolgirl_v01'),2.65);hero.position.set(0,0,1.2);scene.add(hero);$('status').textContent='RIFT ESTABLE · PREPARADA'}
-function over(){alive=false;$('overlay').style.display='grid';document.querySelector('.panel h1').innerHTML='RIFT <em>COLLAPSED</em>';$('start').textContent='REINTENTAR';document.querySelector('.panel p').textContent='Distancia: '+Math.floor(distance)+' m · Rift Shards: '+score}
-function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(alive){distance+=speed*dt;$('distance').textContent=String(Math.floor(distance)).padStart(4,'0');spawn-=dt;if(spawn<=0){spawnThing('obstacle');if(Math.random()<.9)spawnThing('pickup');spawn=Math.max(.55,1.1-distance/1400)}speed=Math.min(29,17+distance/180);hero.position.x=THREE.MathUtils.damp(hero.position.x,lanes[lane],13,dt);if(jumping){hero.position.y+=jumpV*dt;jumpV-=24*dt;if(hero.position.y<=0){hero.position.y=0;jumping=false}}if(sliding){slideT-=dt;hero.scale.y=THREE.MathUtils.damp(hero.scale.y,.55,18,dt);if(slideT<=0)sliding=false}else hero.scale.y=THREE.MathUtils.damp(hero.scale.y,1,12,dt);for(let i=world.length-1;i>=0;i--){let o=world[i];o.position.z+=speed*dt;if(o.userData.kind==='shard'||o.userData.kind==='power')o.rotation.y+=dt*2.5;if(o.position.z>3){scene.remove(o);world.splice(i,1);continue}if(!o.userData.hit&&o.userData.lane===lane&&Math.abs(o.position.z-1)<1.25){o.userData.hit=true;if(o.userData.kind==='shard'){score++;$('score').textContent=score;scene.remove(o);world.splice(i,1)}else if(o.userData.kind==='power'){if(o.userData.power==='powerup_energy_shield')shield=6;else spear=6;$('power').textContent=shield?'ENERGY SHIELD ACTIVE':'CHAOS SPEAR ACTIVE';scene.remove(o);world.splice(i,1)}else if(o.userData.kind==='obstacle'){if(shield>0)shield=0;else if(spear>0)spear=0;else over()}}}shield=Math.max(0,shield-dt);spear=Math.max(0,spear-dt);if(!shield&&!spear)$('power').textContent=''}renderer.render(scene,camera)}addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});init().then(loop).catch(e=>{$('status').textContent='ERROR DE CARGA 3D';console.error(e)});
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const canvas=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.18;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x090613);
+scene.fog=new THREE.FogExp2(0x10091c,.018);
+const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,180);
+camera.position.set(0,5.0,10.8);
+const hemi=new THREE.HemisphereLight(0x9c8cff,0x130718,2.0);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xffd6fa,3.0);key.position.set(-5,10,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const magenta=new THREE.PointLight(0xe52cff,45,28);magenta.position.set(0,5,-12);scene.add(magenta);
+const red=new THREE.PointLight(0xff244e,28,22);red.position.set(7,3,-20);scene.add(red);
+
+const loader=new GLTFLoader();
+const asset=(n)=>`./assets/models/${n}.glb`;
+const loaded={};
+async function loadModel(name){if(loaded[name])return loaded[name];const g=await loader.loadAsync(asset(name));loaded[name]=g.scene;return g.scene;}
+function cloneModel(name){return loaded[name].clone(true)}
+const lanes=[-2.2,0,2.2];
+const floorMat=new THREE.MeshStandardMaterial({color:0x171020,metalness:.55,roughness:.62});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(16,190),floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.1,-65);floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(16,32,0x9e2bd4,0x392044);grid.position.set(0,-.075,-65);grid.scale.z=12;scene.add(grid);
+const laneLines=[];
+for(const x of [-1.1,1.1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.025,.02,190),new THREE.MeshBasicMaterial({color:0x8e2bba}));m.position.set(x,-.04,-65);scene.add(m);laneLines.push(m)}
+const world=[];
+function addWorld(o){scene.add(o);world.push(o);return o}
+let hero=null, heroBaseY=0, lane=1, jumping=false, sliding=false, jumpV=0, slideT=0, alive=false, distance=0, shards=0, speed=17, spawnT=0, shieldT=0, spearT=0;
+const hudDist=document.querySelector('#distance'),hudScore=document.querySelector('#score'),status=document.querySelector('#status'),power=document.querySelector('#power');
+const overlay=document.querySelector('#overlay');
+const matGlow=new THREE.MeshStandardMaterial({color:0x9b2aff,emissive:0x6b0cff,emissiveIntensity:2.2,metalness:.3,roughness:.25});
+function addFallbackHero(){const group=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,5,10),new THREE.MeshStandardMaterial({color:0x25213d,metalness:.25,roughness:.45}));body.position.y=1.25;group.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color:0xffd5c8}));head.position.y=2.15;group.add(head);return group}
+function fitModel(obj,height){const box=new THREE.Box3().setFromObject(obj);const size=box.getSize(new THREE.Vector3());const s=height/Math.max(size.y,.001);obj.scale.setScalar(s);const b2=new THREE.Box3().setFromObject(obj);obj.position.y-=b2.min.y;return obj}
+function setHeroPose(){if(!hero)return;hero.position.x=THREE.MathUtils.damp(hero.position.x,lanes[lane],12,clock.getDelta());if(sliding){hero.scale.y=THREE.MathUtils.damp(hero.scale.y,.58,16,clock.getDelta())}else{hero.scale.y=THREE.MathUtils.damp(hero.scale.y,1,12,clock.getDelta())}}
+function placeModel(name,x,y,z,scale=1){const o=cloneModel(name);o.position.set(x,y,z);o.scale.multiplyScalar(scale);return addWorld(o)}
+function clearWorld(){for(const o of world)scene.remove(o);world.length=0}
+function spawnObstacle(){const laneIdx=Math.floor(Math.random()*3),x=lanes[laneIdx],r=Math.random();let name=r<.38?'obstacle_jump_crystal':r<.72?'obstacle_slide_barrier':'obstacle_lane_spikes';const o=placeModel(name,x,0,-48,1);o.userData={kind:'obstacle',lane:laneIdx,passed:false};}
+function spawnPickup(){const laneIdx=Math.floor(Math.random()*3),x=lanes[laneIdx];const isPower=Math.random()<.22;const name=isPower?(Math.random()<.5?'powerup_energy_shield':'powerup_chaos_spear'):'collectible_chaos_ring';const o=placeModel(name,x,1.2,-48,1);o.userData={kind:isPower?'power': 'shard',lane:laneIdx,power:name};}
+function hitTest(o){return o.userData.lane===lane&&Math.abs(o.position.z-1.0)<1.35}
+function endGame(){alive=false;overlay.style.display='grid';document.querySelector('.panel h1').innerHTML='RIFT <em>COLLAPSED</em>';document.querySelector('.panel p').textContent=`Distancia: ${Math.floor(distance)} m · Rift Shards: ${shards}. Vuelve a intentarlo.`;document.querySelector('#start').textContent='REINTENTAR';}
+function action(a){if(!alive)return;if(a==='left')lane=Math.max(0,lane-1);if(a==='right')lane=Math.min(2,lane+1);if(a==='jump'&&!jumping&&!sliding){jumping=true;jumpV=9.2}if(a==='slide'&&!jumping){sliding=true;slideT=.72}}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(alive){distance+=speed*dt;hudDist.textContent=String(Math.floor(distance)).padStart(4,'0');spawnT-=dt;if(spawnT<=0){spawnObstacle();if(Math.random()<.9)spawnPickup();spawnT=Math.max(.52,1.12-distance/1400)}speed=Math.min(29,17+distance/180);
+ if(jumping){hero.position.y+=jumpV*dt;jumpV-=24*dt;if(hero.position.y<=heroBaseY){hero.position.y=heroBaseY;jumping=false}}
+ if(sliding){slideT-=dt;if(slideT<=0)sliding=false;hero.scale.y=THREE.MathUtils.damp(hero.scale.y,.55,18,dt)}else hero.scale.y=THREE.MathUtils.damp(hero.scale.y,1,12,dt);
+ hero.position.x=THREE.MathUtils.damp(hero.position.x,lanes[lane],13,dt);hero.rotation.z=THREE.MathUtils.damp(hero.rotation.z,(lanes[lane]-1)*-.09,9,dt);
+ for(let i=world.length-1;i>=0;i--){const o=world[i];o.position.z+=speed*dt;if(o.userData.kind==='shard'||o.userData.kind==='power')o.rotation.y+=dt*2.8;
+ if(o.position.z>3){scene.remove(o);world.splice(i,1);continue}
+ if(!o.userData.passed&&hitTest(o)){o.userData.passed=true;if(o.userData.kind==='shard'){shards++;hudScore.textContent=shards;scene.remove(o);world.splice(i,1)}else if(o.userData.kind==='power'){if(o.userData.power==='powerup_energy_shield')shieldT=6;else spearT=6;power.textContent=shieldT>0?'ENERGY SHIELD ACTIVE':'CHAOS SPEAR ACTIVE';scene.remove(o);world.splice(i,1)}else if(o.userData.kind==='obstacle'){if(shieldT>0){shieldT=0;power.textContent='SHIELD CONSUMED'}else if(spearT>0){spearT=0;power.textContent='RIFT SPEAR: IMPACT NEGATED'}else endGame()}}}
+ if(shieldT>0)shieldT-=dt;if(spearT>0)spearT-=dt;if(shieldT<=0&&spearT<=0)power.textContent='';
+ }
+ renderer.render(scene,camera)}
+async function init(){status.textContent='CARGANDO MODELOS 3D…';try{
+ const names=['protagonist_schoolgirl_v01','dimension_01_gothic_avenue','dimension_portal_gate','collectible_chaos_ring','obstacle_jump_crystal','obstacle_slide_barrier','obstacle_lane_spikes','powerup_energy_shield','powerup_chaos_spear','gothic_rift_arch','gothic_tower_module','rift_crystal','basalt_energy_obstacle'];
+ await Promise.all(names.map(loadModel));
+ const avenue=cloneModel('dimension_01_gothic_avenue');avenue.position.set(0,0,-48);avenue.scale.setScalar(1);addWorld(avenue);
+ for(let i=0;i<5;i++){const tower=cloneModel('gothic_tower_module');tower.position.set(i%2?8:-8,0,-12-i*25);tower.scale.setScalar(1.1);addWorld(tower)}
+ for(let i=0;i<3;i++){const arch=cloneModel('gothic_rift_arch');arch.position.set(0,0,-20-i*45);addWorld(arch)}
+ const gate=cloneModel('dimension_portal_gate');gate.position.set(0,0,-30);addWorld(gate);
+ hero=fitModel(cloneModel('protagonist_schoolgirl_v01'),2.65);hero.position.set(0,0,1.2);heroBaseY=hero.position.y;hero.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(hero);
+ }catch(e){console.error(e);hero=fitModel(addFallbackHero(),2.65);hero.position.set(0,0,1.2);scene.add(hero);status.textContent='MODO DE RESPALDO · REVISA LA CONSOLA'} 
+ status.textContent='RIFT ESTABLE · PREPARADA';}
+function start(){distance=0;shards=0;speed=17;spawnT=.2;lane=1;shieldT=0;spearT=0;hudDist.textContent='0000';hudScore.textContent='0';power.textContent='';for(let i=world.length-1;i>=0;i--){const o=world[i];if(o.userData && o.userData.kind){scene.remove(o);world.splice(i,1)}}alive=true;overlay.style.display='none';}
+document.querySelector('#start').addEventListener('click',start);
+document.querySelectorAll('[data-action]').forEach(b=>{const a=b.dataset.action;b.addEventListener('pointerdown',e=>{e.preventDefault();action(a)})});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')action('left');if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')action('right');if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')action('jump');if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')action('slide')});
+let sx=0,sy=0;canvas.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});canvas.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;if(Math.abs(dx)>Math.abs(dy))action(dx>0?'right':'left');else action(dy<0?'jump':'slide')},{passive:true});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+init();animate();

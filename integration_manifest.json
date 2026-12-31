@@ -1,8 +1,32 @@
 {
   "project": "CHAOS RIFT",
-  "build": "Integrated Build 03",
-  "models": 13,
-  "textures": 6,
-  "android": "WebView",
-  "githubBranch": "integrated-build-03"
+  "build": "Integrated Local Build 03",
+  "github_upload": false,
+  "assets": {
+    "models": [
+      "basalt_energy_obstacle.glb",
+      "collectible_chaos_ring.glb",
+      "dimension_01_gothic_avenue.glb",
+      "dimension_portal_gate.glb",
+      "gothic_rift_arch.glb",
+      "gothic_tower_module.glb",
+      "obstacle_jump_crystal.glb",
+      "obstacle_lane_spikes.glb",
+      "obstacle_slide_barrier.glb",
+      "powerup_chaos_spear.glb",
+      "powerup_energy_shield.glb",
+      "protagonist_schoolgirl_v01.glb",
+      "rift_crystal.glb"
+    ],
+    "textures": [
+      "hero_uniform_albedo_1k.png",
+      "hero_uniform_emissive_1k.png",
+      "hero_uniform_metallic_1k.png",
+      "hero_uniform_roughness_1k.png",
+      "rift_emissive_decal.png",
+      "uniform_pattern.png"
+    ]
+  },
+  "entry": "index.html",
+  "engine": "Three.js r160"
 }

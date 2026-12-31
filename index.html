@@ -1,8 +1,41 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090713"><title>CHAOS RIFT</title><link rel="stylesheet" href="./style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
-<body><div id="game"><canvas id="scene"></canvas><div class="vignette"></div>
-<header class="hud"><div class="brand">CHAOS <span>RIFT</span><small>DIMENSION 01 · GOTHIC AVENUE</small></div><div class="stats"><div><small>DISTANCIA</small><b id="distance">0000</b></div><div><small>RIFT SHARDS</small><b id="score">0</b></div></div></header>
-<div id="status" class="status">INICIANDO PORTAL…</div><div id="power" class="power"></div>
-<div class="mobile-controls"><button data-action="left">◀</button><button data-action="jump">▲</button><button data-action="slide">▼</button><button data-action="right">▶</button></div>
-<div id="overlay" class="overlay"><div class="panel"><div class="eyebrow">DIMENSIÓN 01 · GOTHIC AVENUE</div><h1>CHAOS <em>RIFT</em></h1><p>Corre entre dimensiones. Esquiva las fracturas y recoge energía del caos.</p><button id="start">ENTRAR AL RIFT</button><small>PC: A/D o ←/→ · ESPACIO saltar · S deslizar<br>Android: botones táctiles o desliza la pantalla</small></div></div></div><script type="module" src="./src/game.js"></script></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#090713">
+  <title>CHAOS RIFT — Local Build</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div id="game">
+    <canvas id="scene"></canvas>
+    <div class="vignette"></div>
+    <header class="hud">
+      <div class="brand">CHAOS <span>RIFT</span><small>LOCAL INTEGRATION BUILD</small></div>
+      <div class="stats"><div><small>DISTANCIA</small><b id="distance">0000</b></div><div><small>RIFT SHARDS</small><b id="score">0</b></div></div>
+    </header>
+    <div id="status" class="status">INICIANDO PORTAL…</div>
+    <div id="power" class="power"></div>
+    <div class="mobile-controls">
+      <button data-action="left" aria-label="Izquierda">◀</button>
+      <button data-action="jump" aria-label="Saltar">▲</button>
+      <button data-action="slide" aria-label="Deslizar">▼</button>
+      <button data-action="right" aria-label="Derecha">▶</button>
+    </div>
+    <div id="overlay" class="overlay">
+      <div class="panel">
+        <div class="eyebrow">DIMENSIÓN 01 · GOTHIC AVENUE</div>
+        <h1>CHAOS <em>RIFT</em></h1>
+        <p>Corre entre dimensiones. Esquiva las fracturas y recoge energía del caos.</p>
+        <button id="start">ENTRAR AL RIFT</button>
+        <small>PC: A/D o ←/→ · ESPACIO saltar · S deslizar<br>Celular: botones táctiles o desliza la pantalla</small>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>

@@ -1,41 +1,49 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#090713">
-  <title>CHAOS RIFT — Local Build</title>
-  <link rel="stylesheet" href="./style.css?v=75b6d105">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080612">
+<title>CHAOS RIFT — Crimson Eclipse</title>
+<link rel="stylesheet" href="./style.css?v=crimson-04">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.min.js","three/addons/":"./assets/vendor/three/examples/jsm/"}}</script>
 </head>
 <body>
-  <div id="game">
-    <canvas id="scene"></canvas>
-    <div class="vignette"></div>
-    <header class="hud">
-      <div class="brand">CHAOS <span>RIFT</span><small>LOCAL INTEGRATION BUILD</small></div>
-      <div class="stats"><div><small>DISTANCIA</small><b id="distance">0000</b></div><div><small>RIFT SHARDS</small><b id="score">0</b></div></div>
-    </header>
-    <div id="status" class="status">INICIANDO PORTAL…</div>
-    <div id="power" class="power"></div>
-    <div class="mobile-controls">
-      <button data-action="left" aria-label="Izquierda">◀</button>
-      <button data-action="jump" aria-label="Saltar">▲</button>
-      <button data-action="slide" aria-label="Deslizar">▼</button>
-      <button data-action="right" aria-label="Derecha">▶</button>
-    </div>
-    <div id="overlay" class="overlay">
-      <div class="panel">
-        <div class="eyebrow">DIMENSIÓN 01 · GOTHIC AVENUE</div>
-        <h1>CHAOS <em>RIFT</em></h1>
-        <p>Corre entre dimensiones. Esquiva las fracturas y recoge energía del caos.</p>
-        <button id="start">ENTRAR AL RIFT</button>
-        <small>PC: A/D o ←/→ · ESPACIO saltar · S deslizar<br>Celular: botones táctiles o desliza la pantalla</small>
+<main id="game">
+  <canvas id="scene" aria-label="Escenario tridimensional"></canvas>
+  <div id="vignette"></div><div id="flash"></div>
+  <header id="hud" hidden>
+    <div class="hud-left"><div class="logo-small">CHAOS<span>RIFT</span></div><div id="hearts" aria-label="Vidas restantes">◆ ◆ ◆</div><div class="sector" id="sector">GOTHIC AVENUE</div></div>
+    <div class="hud-center"><span class="micro">PUNTUACIÓN</span><strong id="score">000000</strong><span id="combo"></span></div>
+    <div class="hud-right"><span class="micro">DISTANCIA</span><strong><span id="distance">0</span><small> m</small></strong><span class="shards">◈ <span id="shards">0</span></span></div>
+    <button id="pause" class="icon-button" aria-label="Pausa">Ⅱ</button>
+  </header>
+  <div id="toast" role="status"></div>
+  <div id="drive-ui" hidden><div class="drive-label"><span>RIFT DRIVE</span><span id="energy-text">0%</span></div><div class="meter"><div id="energy"></div></div><div id="power"></div></div>
+  <nav id="controls" hidden aria-label="Controles táctiles">
+    <div class="control-group"><button data-action="left" aria-label="Izquierda">‹</button><button data-action="right" aria-label="Derecha">›</button></div>
+    <div class="control-group"><button data-action="slide" aria-label="Deslizar">↓</button><button data-action="jump" aria-label="Saltar">↑</button><button data-action="drive" id="drive-button" aria-label="Rift Drive">✦</button></div>
+  </nav>
+  <section id="overlay">
+    <div class="menu-art"></div>
+    <div class="menu-content">
+      <div class="menu-kicker"><i></i> CRIMSON ECLIPSE</div>
+      <h1 id="menu-title">CHAOS<br><em>RIFT</em></h1>
+      <p id="menu-description">Cruza la ciudad fracturada. Domina la velocidad, atraviesa portales y desafía el eclipse.</p>
+      <div id="result" hidden></div>
+      <button id="start" class="primary" disabled>CARGANDO DIMENSIÓN<span>…</span></button>
+      <p id="loading-note" class="note">Preparando el escenario y las texturas.</p>
+      <div id="options">
+        <label>GRÁFICOS <select id="quality"><option value="mobile">Móvil</option><option value="high">Alto</option><option value="ultra">Ultra</option></select></label>
+        <label>EFECTOS <select id="sound"><option value="on">Activados</option><option value="off">Silencio</option></select></label>
+        <label class="practice"><input type="checkbox" id="practice"> Práctica sin daño</label>
       </div>
+      <div class="control-hint">A D / ← → mover · W / ↑ saltar · S / ↓ deslizar · E especial<br>En celular: desliza o usa los botones.</div>
+      <div class="record">RÉCORD PERSONAL <b id="best">0</b></div>
     </div>
-  </div>
-  <script type="module" src="./src/game.js?v=75b6d105"></script>
-</body>
-</html>
+    <footer>CHAOS RIFT · BUILD 04</footer>
+  </section>
+  <noscript>Activa JavaScript para jugar.</noscript>
+</main>
+<script type="module" src="./src/game.js?v=crimson-04"></script>
+</body></html>

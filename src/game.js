@@ -15,12 +15,12 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.3;
 
 const scene=new THREE.Scene();
-const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.85,.7,.2);composer.addPass(bloom);
 scene.background=new THREE.Color(0x090613);
 scene.fog=new THREE.FogExp2(0x10091c,.018);
 const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,180);
 camera.position.set(0,5.0,10.8);
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.85,.7,.2);composer.addPass(bloom);
 const hemi=new THREE.HemisphereLight(0x9c8cff,0x130718,2.0);scene.add(hemi);
 const key=new THREE.DirectionalLight(0xffd6fa,3.0);key.position.set(-5,10,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
 const magenta=new THREE.PointLight(0xe52cff,45,28);magenta.position.set(0,5,-12);scene.add(magenta);

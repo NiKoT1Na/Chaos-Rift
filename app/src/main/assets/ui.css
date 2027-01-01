@@ -8,7 +8,7 @@ button{font:inherit;background:none;color:inherit;cursor:pointer;border:0;margin
 button:focus-visible{outline:3px solid white;outline-offset:5px}button:active{scale:.965;translate:0 3px}
 @media(hover:hover){button:hover{filter:brightness(1.15);translate:0 -2px}}
 #cover{isolation:isolate;background:#0e72e3}
-.poster{z-index:-4; background:url('mika.webp') no-repeat 53% 32%/cover;animation:breathe 18s ease-in-out infinite alternate}
+.poster{z-index:-4; background:none no-repeat 53% 32%/cover;animation:breathe 18s ease-in-out infinite alternate}
 .shade{z-index:-3;background:linear-gradient(90deg,#021b7660 0%,transparent 43%),linear-gradient(0deg,#03145782,transparent 25%)}
 #leaves{z-index:-2;pointer-events:none}#leaves i{position:absolute;top:-5%;left:var(--x);width:var(--s);height:calc(var(--s)*1.7);background:var(--c);border-radius:100% 0 85% 0;animation:drift var(--d) linear infinite;animation-delay:var(--a);opacity:.86}
 @keyframes drift{0%{transform:translate(0,0) rotate(35deg)}50%{transform:translate(-20vw,49vh) rotate(180deg) rotateX(77deg)}100%{transform:translate(-50vw,115vh) rotate(410deg)}}
@@ -81,3 +81,10 @@ h2{font:clamp(34px,6vmin,66px)/.98 Race,sans-serif;text-transform:uppercase;lett
 #life .off{color:#7283ac}
 #life .off use{opacity:.57}
 #life svg:not(.off){stroke:#fff7f2;stroke-width:1.4px}
+#app{background:center / cover url(sky.webp)}#cover{background:none}.shade{background:linear-gradient(90deg,#0630a288,transparent 70%)}#tag{font:clamp(16px,2.8vmin,30px) Race;letter-spacing:.12em;margin:0 auto 4%;width:max-content;background:#081846;padding:.23em 1em;transform:skew(-10deg) rotate(-3deg);color:#89faff}#stick,.ctrl{position:absolute;pointer-events:auto;bottom:var(--b);border:2px solid #ffffffc9;box-shadow:0 3px 14px #02123766;border-radius:50%;background:#07184c99;display:grid;place-items:center}
+#stick{left:var(--l);width:clamp(102px,20vmin,160px);aspect-ratio:1;background:radial-gradient(circle,#0d348798 50%,#071749bc 51%)}#stick i{width:47%;aspect-ratio:1;border:3px solid white;background:#31e2ffb5;border-radius:50%;pointer-events:none}
+.ctrl{font:clamp(16px,3vmin,26px) Race;text-shadow:none;width:clamp(78px,16vmin,124px);aspect-ratio:1;background:#ffdc13;color:#111744;right:var(--r);box-shadow:0 4px #11174d}
+#dash{background:#074cbb;color:white;right:calc(var(--r) + clamp(87px,18vmin,140px));width:clamp(64px,13vmin,100px)}
+#dash:disabled{background:#152141b0;color:#fff}#buff{top:calc(var(--t) + 6em);bottom:auto}#cue{bottom:calc(var(--b) + clamp(109px,21vmin,164px));font-size:clamp(14px,2.1vmin,22px)}#banner{top:19%}#metrics{width:7.3em}#meters{font-size:1.25em;line-height:1.25}#life svg{color:#ff5660}#life{min-height:1em}
+@media(orientation:landscape){#cue{bottom:var(--b)}}
+@media(max-aspect-ratio:1/1){.mainmenu{bottom:5%}h1{width:min(75vw,41vh);margin-bottom:1vh}#tag{margin-bottom:2.4vh}}

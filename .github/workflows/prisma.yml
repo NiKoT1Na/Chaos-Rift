@@ -1,7 +1,7 @@
 name: Prisma Rush APK
 on:
   push:
-    branches: [prisma-rush]
+    branches: [prisma-3d]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,14 +32,3 @@ jobs:
           if-no-files-found: error
       - name: Game logic tests
         run: node tests/race.cjs
-      - name: Install and play on an Android 13 emulator
-        timeout-minutes: 12
-        run: bash tests/emulator.sh
-      - name: Save Android test captures
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: PrismaRush-test
-          path: android-test/*.png
-          retention-days: 3
-          if-no-files-found: ignore

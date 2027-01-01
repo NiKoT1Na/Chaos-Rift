@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a2674">
-<title>Prisma Rush</title>
+<title>Prisma Rush 3D</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="preload" href="mika.webp" as="image">
+
 <link rel="stylesheet" href="ui.css">
 </head>
 <body>
@@ -29,16 +29,16 @@
 <main id="app">
  <canvas id="world" aria-label="Circuito de carrera de Prisma Rush"></canvas>
  <section id="cover" aria-label="Menú principal">
-   <div class="poster"></div><div class="shade"></div><div id="leaves" aria-hidden="true"></div>
-   <div id="record"><svg><use href="#trophy"/></svg><div><small>RÉCORD</small><strong id="best">0 m</strong></div></div>
+   <div class="shade"></div><div id="leaves" aria-hidden="true"></div>
+   <div id="record"><svg><use href="#trophy"/></svg><div><small>MEJOR TIEMPO</small><strong id="best">—</strong></div></div>
    <div class="mainmenu">
-     <h1><img src="title.svg" alt="Prisma Rush" draggable="false"></h1>
+     <h1><img src="title.svg" alt="Prisma Rush" draggable="false"></h1><div id="tag">3D  &nbsp; / &nbsp;  ISLAS DEL CIELO</div>
      <div class="actions">
       <button class="wide main" id="start"><span><svg><use href="#play"/></svg>JUGAR</span></button>
       <button class="wide sub" id="how"><span><svg><use href="#pad"/></svg>CONTROLES</span></button>
      </div>
    </div>
-   <div class="version">V. 1.0</div>
+   <div class="version">3D  /  V. 2.0</div>
  </section>
  <div id="tools">
   <button class="sq" id="audio" aria-label="Silenciar" title="Sonido"><svg><use href="#sound"/></svg></button>
@@ -48,24 +48,22 @@
   <div id="metrics"><div id="life"></div><div id="meters">0 <em>m</em></div><div id="shards"><svg><use href="#gem"/></svg><b id="count">0</b><b id="multi"></b></div></div>
   <div id="progress"><div id="sector"></div><div id="line"><i></i></div></div>
   <button class="sq" id="pause" aria-label="Pausa"><svg><use href="#paws"/></svg></button>
-  <div id="speed"><strong>0</strong> km/h</div>
-  <div id="buff"></div>
-  <div id="banner"></div>
-  <div id="cue"></div>
-  <button id="rush" aria-label="Impulso"><span id="charge"><svg><use href="#bolt"/></svg></span><b>IMPULSO</b></button>
- </div>
+  <div id="buff"></div><div id="banner"></div><div id="cue"></div>
+<div id="stick"><i></i></div>
+<button id="jump" class="ctrl">SALTAR</button>
+<button id="dash" class="ctrl">TURBO</button>
+</div>
  <div id="modal" hidden>
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
     <button id="x" class="sq" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
     <h2 id="heading">Controles</h2>
     <div id="instructions" hidden>
-     <p>Ayuda a Mika a cruzar la ciudad. Recoge prismas dorados para cargar el impulso.</p>
-     <div class="keys"><b>Cambiar de carril</b><span>Desliza a los lados</span><kbd>← →</kbd>
-      <b>Saltar dos veces</b><span>Toca una o dos veces</span><kbd>↑</kbd>
-      <b>Deslizarse</b><span>Desliza hacia abajo</span><kbd>↓</kbd>
-      <b>Activar impulso</b><span>Toca el rayo lleno</span><kbd>Espacio</kbd>
-     </div>
-     <p class="note">Salta las vallas rojas, pasa por debajo de los láseres y esquiva las torres. Con impulso puedes romperlo todo.</p>
+<p>Llega al portal de cada isla. Busca los tres cristales grandes para conseguir la medalla de oro.</p>
+<div class="keys"><b>Moverse</b><span>Palanca izquierda</span><kbd>WASD</kbd>
+<b>Frenar</b><span>Suelta la palanca</span><kbd>Soltar</kbd>
+<b>Doble salto</b><span>Toca dos veces</span><kbd>Espacio</kbd>
+<b>Turbo</b><span>Botón azul</span><kbd>Shift</kbd></div>
+<p class="note">El turbo destruye drones y se recarga solo. Los orbes azules dan escudo, los rosas atraen prismas y los verdes potencian el salto. Los trampolines te lanzan por el aire.</p>
     </div>
     <div id="score" hidden><strong id="last"></strong><div id="stats"></div></div>
     <div class="actions"><button class="wide main" id="go"><span></span></button><button class="wide sub" id="homeBtn"><span><svg><use href="#home"/></svg>MENÚ</span></button></div>
@@ -73,5 +71,4 @@
  </div>
 </main>
 <audio id="music" src="rush.mp3" preload="auto" loop></audio>
-<script src="simulation.js"></script><script src="scene.js"></script><script src="game.js"></script>
-</body></html>
+<script src="three.js"></script><script src="hero.js"></script><script src="game.js"></script></body></html>

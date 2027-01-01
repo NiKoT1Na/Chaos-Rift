@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const T=THREE,$=id=>document.getElementById(id),show=(id,v)=>$(id).hidden=!v,set=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),{sin,cos,PI,hypot,abs}=Math;
-let renderer;try{renderer=new T.WebGLRenderer({canvas:$('world'),alpha:true,antialias:true,powerPreference:'high-performance'})}catch{set('tag','ACTIVA WEBGL PARA JUGAR');return}const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.08,220);
+let renderer;try{renderer=new T.WebGLRenderer({canvas:$('world'),alpha:true,antialias:true,powerPreference:'high-performance'})}catch{renderer=software($('world'),T)}const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.08,220);
 renderer.setClearColor(0,0);scene.fog=new T.FogExp2(0xb6edff,.012);
 let w,h;
 function resize(){w=innerWidth;h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.8,Math.sqrt(1850000/w/h)));renderer.setSize(w,h,false)}
@@ -9,7 +9,7 @@ onresize=resize;resize();
 const sun=new T.DirectionalLight(0xfff6e5,2.06);sun.position.set(-6,11,6);scene.add(sun,new T.HemisphereLight(0xfffaff,0xaec8ff,1.91));
 const rim=new T.DirectionalLight(0x55ceff,2);rim.position.set(4,4,-6);scene.add(rim);
 const world=new T.Group(),mika=makeMika(T);scene.add(world,mika);
-const cube=new T.BoxGeometry(),oct=new T.OctahedronGeometry(1),sphere=new T.SphereGeometry(1,16,12),ring=new T.TorusGeometry(1,.064,8,40);
+const cube=new T.BoxGeometry(1,1,1,8),oct=new T.OctahedronGeometry(1),sphere=new T.SphereGeometry(1,16,12),ring=new T.TorusGeometry(1,.064,8,40);
 const colors={},geos={};
 function obj(parent,g,m,x,y,z,sx=1,sy=sx,sz=sx){
  const o=new T.Mesh(g,typeof m==='object'?m:colors[m]??=new T.MeshStandardMaterial({color:m,roughness:.46,metalness:.18}));
@@ -37,8 +37,8 @@ function platform(x,a,b,y,width){
  platforms.push({x,a,b,y,width});
  const map=deck.clone();map.repeat.set(1,L/width);map.needsUpdate=true;
  const top=new T.MeshStandardMaterial({map,color:stage===2?0xbaaaff:0xffffff,roughness:.68});surfaces.push(top);
- const o=obj(world,geos.plane??=new T.PlaneGeometry(),top,x,y,z,width,L,1);o.rotation.x=-PI/2;
- box(0x203063,x,y-.68,z,width,1.33,L);box(0x92bfe6,x,y-1.5,z,width*.87,.42,L*.93);
+ const o=obj(world,geos.plane??=new T.PlaneGeometry(1,1,4,32),top,x,y,z,width,L,1);o.rotation.x=-PI/2;
+ box(0x203063,x,y-.71,z,width,1.33,L);box(0x92bfe6,x,y-1.5,z,width*.87,.42,L*.93);
  for(const k of [-1,1]){
   box(stage===1?pink:cyan,x+k*(width/2-.08),y+.017,z,.13,.045,L);
   box(0xb6d4fa,x+k*width*.5,y-.28,z,.16,.36,L)
@@ -286,3 +286,63 @@ function frame(now){
 }
 requestAnimationFrame(frame)
 })();
+// CPU renderer for devices without WebGL. Same mesh transforms, depth buffer and animation.
+function software(canvas,T){
+ const c=canvas.getContext('2d',{alpha:true}),mat=new T.Matrix4(),vp=new T.Matrix4(),inst=new T.Matrix4(),local=new T.Matrix4(),tint=new T.Color(),v=new T.Vector3();
+ let W,H,buf,depth,pix,grid=new Float32Array(20000);
+ const coarseBox=new T.BoxGeometry(),coarse=new T.SphereGeometry(1,12,9);
+ function draw(g,m,matrix,col){
+  if(g.type==='SphereGeometry')g=coarse;if(g.type==="BoxGeometry"&&matrix.elements[10]<4)g=coarseBox;
+  const pos=g.attributes.position,idx=g.index?.array,n=idx?idx.length:pos.count;
+  const e=mat.multiplyMatrices(vp,matrix).elements;
+  const color=col||m.color||m[0].color;
+  const base=color.getHex(),r=base>>16,b=base&255,green=(base>>8)&255;
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),j=3*i;
+   let d=e[3]*x+e[7]*y+e[11]*z+e[15];
+   grid[j]=(1+(e[0]*x+e[4]*y+e[8]*z+e[12])/d)*W*.5;
+   grid[j+1]=(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/d)*H*.5;
+   grid[j+2]=1/d
+  }
+  for(let k=0;k<n;k+=3){
+   const i=3*(idx?idx[k]:k),j=3*(idx?idx[k+1]:k+1),l=3*(idx?idx[k+2]:k+2);
+   const z=grid[i+2],q=grid[j+2],u=grid[l+2];if(z<=0||q<=0||u<=0)continue;
+   const x=grid[i],y=grid[i+1],X=grid[j],Y=grid[j+1],A=grid[l],B=grid[l+1];
+   const x0=Math.max(0,Math.ceil(Math.min(x,X,A))),x1=Math.min(W-1,Math.floor(Math.max(x,X,A))),y0=Math.max(0,Math.ceil(Math.min(y,Y,B))),y1=Math.min(H-1,Math.floor(Math.max(y,Y,B)));
+   if(x0>x1||y0>y1)continue;
+   const a=X-x,d=Y-y,h=A-x,f=B-y,det=a*f-h*d;
+   if(Math.abs(det)<.001)continue;
+   const sx=f/det,sy=-h/det,tx=-d/det,ty=a/det;
+   const nx=((q-z)*sx+(u-z)*tx)*W/(z*2),ny=((q-z)*sy+(u-z)*ty)*H/(z*2);
+   const lum=m.isMeshBasicMaterial?1:.71+.42*(1+nx*.48+ny*.88)/Math.sqrt(1+nx*nx+ny*ny);
+   let color32=0xff000000|(Math.min(255,b*lum)<<16)|(Math.min(255,green*lum)<<8)|Math.min(255,r*lum);
+   if(Array.isArray(m)&&k>=768&&k<1152)color32=0xfffdfaff;
+   if(m.map&&!m.transparent&&!Array.isArray(m))color32=((k/6|0)%4===0||(k/6|0)%4===3)?0xff94623a:0xffbe8552;
+   for(let row=y0;row<=y1;row++){
+    let s=(x0-x)*sx+(row-y)*sy,t=(x0-x)*tx+(row-y)*ty;
+    for(let p=row*W+x0,end=row*W+x1;p<=end;p++,s+=sx,t+=tx){
+     if(s<-.00001||t<-.00001||s+t>1.00001)continue;
+     const iz=z+(q-z)*s+(u-z)*t;
+     if(iz<=depth[p])continue; if(m.map&&!m.transparent&&!Array.isArray(m)){const edge=k%6===0?Math.min(s,t):Math.min(s,1-s-t);color32=edge<.018?0xffedbb87:((k/6|0)%4===0||(k/6|0)%4===3)?0xff94623a:0xffbe8552;}
+     depth[p]=iz;pix[p]=color32
+    }
+   }
+  }
+ }
+ return {setPixelRatio(){},setClearColor(){},setSize(w,h){
+  const scale=Math.min(1,Math.sqrt(420000/(w*h)));
+  W=canvas.width=Math.round(w*scale);H=canvas.height=Math.round(h*scale);buf=c.createImageData(W,H);depth=new Float32Array(W*H);pix=new Uint32Array(buf.data.buffer)
+ },render(scene,cam){
+  pix.fill(0);depth.fill(0);scene.updateMatrixWorld();cam.updateMatrixWorld();vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+  scene.traverseVisible(o=>{
+   if(!o.isMesh||o.material.transparent)return;
+   if(o.isInstancedMesh){
+    for(let i=0;i<o.count;i++){o.getMatrixAt(i,inst);o.getColorAt(i,tint);draw(o.geometry,o.material,local.multiplyMatrices(o.matrixWorld,inst),tint)}
+   }else{
+    v.setFromMatrixPosition(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+    if(v.z>20||v.z<-100) return;
+    draw(o.geometry,o.material,o.matrixWorld)
+   }
+  });c.putImageData(buf,0,0)
+ }}
+}
